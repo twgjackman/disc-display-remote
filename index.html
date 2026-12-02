@@ -123,6 +123,22 @@ footer{margin-top:25px;font-size:.78rem;line-height:1.5;color:#acbbc2}
 </div>
 <small>Only the listed Board 2 commands are accepted. E-ink Hold blocks <strong>new</strong> refreshes, not an in-flight refresh. SD checks are skipped while WAV or EPD is active.</small>
 </div>
+<div class="panel" id="board3Panel">
+<div class="spread"><h2>Board 3 · 5 V boost diagnostics</h2><span class="muted" style="font-size:.8rem">Stage 1 Board 3 test firmware only</span></div>
+<p class="muted" style="font-size:.83rem">Read the MCP0 PB6 gate state and check the inverted 2N7000 enable circuit. This app <strong>cannot measure VIN, EN or VOUT</strong>; use a multimeter. Expected: PB6 input / HIGH = booster OFF, PB6 LOW = booster ON. The 5 V bus must be disconnected or safe to energise before testing.</p>
+<div id="b3Quick" class="grid"></div>
+<details style="margin-top:12px">
+<summary style="cursor:pointer;padding:10px 0;color:#dfb570">Advanced: manual booster ON / OFF</summary>
+<p class="muted" style="font-size:.82rem">Only use if MCP0 PB6 goes to the <strong>2N7000 gate</strong>, the gate has a <strong>100 kΩ pull-up to the LOLIN 3.3 V rail</strong>, Source is at common GND, and Drain goes to the boost board's EN. Never connect PB6 to battery P+ or boost EN directly. <strong>Power off before altering wiring.</strong></p>
+<label style="display:flex;align-items:flex-start;gap:10px;margin:10px 0;font-size:.84rem"><input type="checkbox" id="b3WiringConfirmed" style="margin-top:3px">I have checked the inverter wiring and am ready for a supervised, unloaded boost test.</label>
+<div id="b3Advanced" class="grid"></div>
+</details>
+<div class="spread" style="margin-top:14px">
+<input id="b3Line" style="flex:1;min-width:0;min-height:46px;border-radius:10px;background:#102332;color:#fff;border:1px solid #65859a;padding:8px" aria-label="Allowlisted Board 3 boost diagnostic command" placeholder="!b3-boost-info" autocomplete="off">
+<button id="b3Send">Send</button>
+</div>
+<small>Commands: <code>!b3-info</code>, <code>!b3-mcp-info</code>, <code>!b3-jack-info</code>, <code>!b3-pololu-info</code>, <code>!b3-boost-info</code>, <code>!b3-boost-arm-inverted</code>, <code>!b3-boost-on</code>, <code>!b3-boost-off</code>. Power commands require confirmation. Firmware refuses boost OFF during an active E-ink refresh. <strong>No voltage telemetry:</strong> log values are GPIO registers only.</small>
+</div>
 <div class="panel" id="board1Panel">
 <div class="spread"><h2>Board 1 · SD / SPI / E-ink bench tests</h2><span class="muted" style="font-size:.8rem">Test firmware only</span></div>
 <p class="muted" style="font-size:.83rem">Runs the same allowlisted tests as USB Serial Monitor, with responses in the diagnostic log above. Keep your ESP32 and E-ink powered from the working mains supply and connect the phone over BLE. The remote cannot switch external 5V power. Use <strong>Replay boot log</strong> after cold restarting.</p>
@@ -360,6 +376,62 @@ addBoard2Buttons("b2Advanced",[
 ]);
 $("b2Send").onclick=()=>sendBoard2($("b2Line").value);
 $("b2Line").addEventListener("keydown",e=>{if(e.key==="Enter")sendBoard2($("b2Line").value);});
+// Board 3 boost Stage 1: exact allowlist; no arbitrary Serial/GPIO access.
+const board3Codes=new Map([
+ ["!b3-info","B3:INFO"],
+ ["!b3-mcp-info","B3:MCP:INFO"],
+ ["!b3-jack-info","B3:JACK:INFO"],
+ ["!b3-pololu-info","B3:POLOLU:INFO"],
+ ["!b3-boost-info","B3:BOOST:INFO"],
+ ["!b3-boost-arm-inverted","B3:BOOST:ARM-INVERTED"],
+ ["!b3-boost-on","B3:BOOST:ON"],
+ ["!b3-boost-off","B3:BOOST:OFF"]
+]);
+const board3Hazardous=new Set([
+ "!b3-boost-arm-inverted","!b3-boost-on","!b3-boost-off"
+]);
+async function sendBoard3(input){
+ const line=input.trim().toLowerCase().replace(/\s+/g," ");
+ const wire=board3Codes.get(line);
+ if(!wire){toast("Unsupported Board 3 command; use the listed diagnostics.");return;}
+ if(!connected()){toast("Connect to the Board 3 ESP32 first.");return;}
+ if(!diagnostic){toast("BLE diagnostics unavailable on this firmware.");return;}
+ if(board3Hazardous.has(line)&&!$("b3WiringConfirmed").checked){
+  toast("Check the 2N7000 circuit and tick the wiring confirmation first.");
+  return;
+ }
+ if(!board1LogContinuous){
+  if(!await send("LOG:LIVE"))return;
+  board1LogContinuous=true;
+  $("logState").textContent="Live · Board 3 boost diagnostics";
+ }
+ if(!await send(wire))return;
+ toast("Board 3 command sent: "+line+
+   ". Read log; confirm VIN / EN / OUT with a multimeter.");
+}
+function addBoard3Buttons(id,entries){
+ const root=$(id);
+ for(const [label,line] of entries){
+  const b=document.createElement("button");
+  b.textContent=label;b.title=line;
+  b.onclick=()=>sendBoard3(line);
+  root.appendChild(b);
+ }
+}
+addBoard3Buttons("b3Quick",[
+ ["All Board 3 info","!b3-info"],
+ ["Boost GPIO registers","!b3-boost-info"],
+ ["MCP0 controls","!b3-mcp-info"],
+ ["Jack sense","!b3-jack-info"],
+ ["Pololu status","!b3-pololu-info"]
+]);
+addBoard3Buttons("b3Advanced",[
+ ["Arm inverted PB6","!b3-boost-arm-inverted"],
+ ["Boost ON","!b3-boost-on"],
+ ["Boost OFF","!b3-boost-off"]
+]);
+$("b3Send").onclick=()=>sendBoard3($("b3Line").value);
+$("b3Line").addEventListener("keydown",e=>{if(e.key==="Enter")sendBoard3($("b3Line").value);});
 // Explicit Board 1 bench-test allowlist. Never forward arbitrary Serial text.
 const board1Codes=new Map([
  ["!spi-boot early","B1:BOOT:EARLY"],
