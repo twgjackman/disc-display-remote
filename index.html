@@ -3,25 +3,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#101719">
-<meta name="description" content="Control the Gregg Jackman Disc Display by Bluetooth.">
+<meta name="description" content="Explore the Gregg Jackman disc collection, with optional Bluetooth remote control.">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./styles.css">
-<title>Disc Display · v1.8.1</title>
-</head><body>
+<title>Disc Display · v1.9.0</title>
+</head><body class="collection-ready">
 <div id="app">
 <header class="topbar">
  <div class="brand"><span class="brand-mark" aria-hidden="true">◉</span><div><strong>Disc Display</strong><small>Gregg Jackman collection</small></div></div>
- <div class="top-actions"><button id="linkButton" class="link-chip" type="button" title="Connection">● <span id="linkLabel">Offline</span></button><button class="icon-button" id="settingsButton" type="button" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM19.4 15a1.8 1.8 0 0 0 .36 2l-2.8 2.8a1.8 1.8 0 0 0-2-.35 1.8 1.8 0 0 0-1 1.65h-4a1.8 1.8 0 0 0-1-1.65 1.8 1.8 0 0 0-2 .35l-2.8-2.8a1.8 1.8 0 0 0 .35-2 1.8 1.8 0 0 0-1.65-1v-4a1.8 1.8 0 0 0 1.65-1 1.8 1.8 0 0 0-.35-2l2.8-2.8a1.8 1.8 0 0 0 2 .35 1.8 1.8 0 0 0 1-1.65h4a1.8 1.8 0 0 0 1 1.65 1.8 1.8 0 0 0 2-.35l2.8 2.8a1.8 1.8 0 0 0-.36 2 1.8 1.8 0 0 0 1.66 1v4a1.8 1.8 0 0 0-1.66 1Z"/></svg></button></div>
+ <div class="top-actions"><button id="linkButton" class="link-chip" type="button" title="Connection">● <span id="linkLabel">Browse</span></button><button class="icon-button" id="settingsButton" type="button" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM19.4 15a1.8 1.8 0 0 0 .36 2l-2.8 2.8a1.8 1.8 0 0 0-2-.35 1.8 1.8 0 0 0-1 1.65h-4a1.8 1.8 0 0 0-1-1.65 1.8 1.8 0 0 0-2 .35l-2.8-2.8a1.8 1.8 0 0 0 .35-2 1.8 1.8 0 0 0-1.65-1v-4a1.8 1.8 0 0 0 1.65-1 1.8 1.8 0 0 0-.35-2l2.8-2.8a1.8 1.8 0 0 0 2 .35 1.8 1.8 0 0 0 1-1.65h4a1.8 1.8 0 0 0 1 1.65 1.8 1.8 0 0 0 2-.35l2.8 2.8a1.8 1.8 0 0 0-.36 2 1.8 1.8 0 0 0 1.66 1v4a1.8 1.8 0 0 0-1.66 1Z"/></svg></button></div>
 </header>
-<section id="connectGate" class="connect-gate" aria-labelledby="connectHeading">
- <div class="gate-icon" aria-hidden="true"><svg class="gate-disc" viewBox="0 0 100 100" focusable="false"><circle cx="50" cy="50" r="47" fill="#e5bd62"/><circle cx="50" cy="50" r="39" fill="#142326"/><circle cx="50" cy="50" r="31" stroke="#44565a" stroke-width="1" fill="none"/><circle cx="50" cy="50" r="23" stroke="#415258" stroke-width="1" fill="none"/><circle cx="50" cy="50" r="16" fill="#e5bd62"/><circle cx="50" cy="50" r="6" fill="#142326"/><path d="M22 35A32 32 0 0 1 55 18" stroke="#8aa5a6" opacity=".48" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg></div><div class="eyebrow">Bluetooth remote</div><h1 id="connectHeading">Connect to your frame</h1>
- <p id="gateMessage">Your collection is ready. Connect to control the physical display.</p>
- <button id="connectButton" class="button primary" type="button">Connect to Disc Display</button>
- <button id="retryButton" class="button text-button" type="button" hidden>Reconnect previously authorised frame</button>
- <p class="small-note">First connection uses the browser’s Bluetooth device picker. Android Chrome or a compatible desktop browser, over HTTPS, is required.</p>
-</section>
-<main id="mainContent" hidden>
+<main id="mainContent">
  <div class="mode-status" id="modeStatus" aria-live="polite"><span id="modeCaption">E-ink display</span><span id="currentCaption">Ready</span></div>
  <section id="framePage" class="frame-page" aria-label="Interactive framed collection">
    <div id="frameStage" class="frame-stage" aria-label="Framed disc collection reconstructed from the original PowerPoint artwork">
@@ -35,7 +28,7 @@
  </section>
  <section id="portraitPage" class="portrait-page" aria-label="Selected disc and collection">
    <div class="portrait-plaque">Gregg Jackman: 50 Million Worldwide Sales</div>
-   <div class="portrait-hero"><button id="portraitArtOpen" class="portrait-art-button" type="button" aria-label="View selected square album artwork and information"><div id="portraitDisc" class="disc-image large"><span>◉</span></div></button><h1 id="portraitAlbum">Your collection</h1><p id="portraitArtist">Choose a disc below</p><p id="portraitMeta" class="portrait-meta">Tap any disc to activate it on the frame.</p></div>
+   <div class="portrait-hero"><button id="portraitArtOpen" class="portrait-art-button" type="button" aria-label="View selected square album artwork and information"><div id="portraitDisc" class="disc-image large"><span>◉</span></div></button><h1 id="portraitAlbum">Your collection</h1><p id="portraitArtist">Choose a disc below</p><p id="portraitMeta" class="portrait-meta"></p><div id="portraitInfo" class="portrait-info" aria-label="Album information"></div><button id="portraitDetails" class="tertiary portrait-details" type="button">Album artwork &amp; tracks</button></div>
    <div class="section-heading"><h2>Browse Music</h2><button type="button" id="portraitSearch" class="tertiary" aria-label="Search discs and tracks"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg></button></div>
    <div id="portraitGrid" class="portrait-grid" aria-label="Five columns corresponding to the five rows of the physical frame"></div>
  </section>
@@ -70,7 +63,7 @@
     </section>
     <section id="tracksPanel" class="tracks-panel" aria-label="Track listing">
      <div class="tracks-heading"><h2>Tracks</h2><span id="trackCount" class="muted">—</span></div>
-     <div id="trackList" class="track-list"><p class="muted">Connect to load track information.</p></div>
+     <div id="trackList" class="track-list"><p class="muted">Track information is loading.</p></div>
     </section>
    </div>
   </div>
@@ -78,20 +71,18 @@
  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </main>
 <dialog id="libraryDialog" class="sheet search-sheet"><div class="sheet-head"><div><div class="eyebrow">Collection</div><h2>Find music</h2></div><button class="icon-button close-dialog" data-close="libraryDialog" aria-label="Close"><svg class="close-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button></div><div class="search-input-wrap"><input id="librarySearch" type="search" placeholder="Artist, album or track" aria-label="Search albums or tracks"></div><div id="libraryList" class="sheet-list"></div></dialog>
-<dialog id="liveDialog" class="sheet"><div class="sheet-head"><div><div class="eyebrow">E-ink display</div><h2>Live albums & special artwork</h2></div><button class="icon-button close-dialog" data-close="liveDialog" aria-label="Close"><svg class="close-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button></div><p class="muted">Select an album without a physical disc.</p><div id="liveList" class="sheet-list"></div></dialog>
+<dialog id="liveDialog" class="sheet"><div class="sheet-head"><div><div class="eyebrow" id="specialSurfaceLabel">E-ink display</div><h2>Grammy album &amp; live recordings</h2></div><button class="icon-button close-dialog" data-close="liveDialog" aria-label="Close"><svg class="close-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button></div><p class="muted">Explore the King’s Singers Grammy-winning album and live recordings.</p><div id="liveList" class="sheet-list"></div></dialog>
 <dialog id="settingsDialog" class="sheet settings-sheet"><div class="sheet-head"><div><div class="eyebrow">Disc Display</div><h2>Settings</h2></div><button class="icon-button close-dialog" data-close="settingsDialog" aria-label="Close"><svg class="close-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button></div>
- <div class="settings-group"><label class="setting-label">Operating mode</label><div class="segmented"><button type="button" data-mode="1">E-ink</button><button type="button" data-mode="2">LED</button><button type="button" data-mode="3">Audio</button></div></div>
- <div class="settings-group"><div class="setting-row"><div><strong>Carousel</strong><small>Automatically advance through albums</small></div><button type="button" id="settingsCarousel" class="loop-button" aria-pressed="false" aria-label="Play once" title="Carousel on / play once"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2 21 6 17 10M3 11V9a3 3 0 0 1 3-3h15M7 22 3 18l4-4M21 13v2a3 3 0 0 1-3 3H3"/></svg><span class="once-mark">1</span></button></div><div class="setting-row interval-row"><span>Carousel interval</span><div><button type="button" id="slower" class="tertiary" title="Slower carousel">− Slower</button><button type="button" id="faster" class="tertiary" title="Faster carousel">+ Faster</button></div></div><p class="hint">The ESP32 adjusts a set of predefined intervals. The precise interval is not currently reported over BLE.</p></div>
- <div class="settings-group"><label class="setting-label" for="settingsVolume">Speaker volume <span id="settingsVolumeValue">—</span></label><input id="settingsVolume" type="range" min="0" max="127" value="32"></div>
- <div class="settings-group"><div class="setting-row"><div><strong>Low-power mode</strong><small>Currently controlled on the frame</small></div><span id="quietState" class="pill">—</span></div><p class="hint">In BLE-quiet mode the remote cannot wake the display. This app intentionally does not offer a remote sleep command until a reliable wake mechanism is in place.</p></div>
- <div class="settings-group"><div class="setting-row"><div><strong>Remote connection</strong><small id="deviceName">Not connected</small></div><button id="settingsDisconnect" type="button" class="tertiary">Disconnect</button></div></div>
+ <div class="settings-group"><label class="setting-label" for="frameOwner">Whose frame?</label><select id="frameOwner" class="frame-owner"><option>Kathy</option><option>Dan</option><option selected>Toby</option><option>Ben</option></select></div>
+ <div class="settings-group"><label class="setting-label">Bluetooth connection</label><button id="connectButton" class="button primary settings-connect" type="button">Connect to Disc Display</button><p id="connectionMessage" class="hint" role="status" aria-live="polite">You can browse the entire collection without connecting.</p></div>
+ <div class="settings-group"><label class="test-option" for="simulateConnection"><span>Test connected mode<small>Simulate the remote controls without an ESP32 or audio output.</small></span><input id="simulateConnection" type="checkbox"></label></div>
 </dialog>
 <dialog id="carouselHelpDialog" class="carousel-help-dialog" aria-labelledby="carouselHelpTitle">
  <div class="carousel-help-head"><h2 id="carouselHelpTitle">Carousel</h2><button type="button" id="carouselHelpClose" class="icon-button" aria-label="Close carousel explanation"><svg class="close-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button></div>
  <p id="carouselHelpStatus" class="carousel-help-status"></p>
  <p id="carouselHelpText"></p>
 </dialog>
-<dialog id="artDialog" class="art-dialog"><div class="art-dialog-head"><strong id="artDialogTitle">Album artwork</strong><button class="icon-button close-dialog" data-close="artDialog" aria-label="Close full-screen artwork"><svg class="close-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button></div><div id="fullscreenCover" class="fullscreen-cover" role="img" aria-label="Full album artwork"></div><section class="art-dialog-details" aria-label="Album details"><h2 id="artDialogAlbum"></h2><p id="artDialogArtist"></p><div id="artDialogInfo" class="art-dialog-info"></div></section></dialog>
+<dialog id="artDialog" class="art-dialog"><div class="art-dialog-head"><strong id="artDialogTitle">Album artwork</strong><button class="icon-button close-dialog" data-close="artDialog" aria-label="Close full-screen artwork"><svg class="close-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button></div><div id="fullscreenCover" class="fullscreen-cover" role="img" aria-label="Full album artwork"></div><section class="art-dialog-details" aria-label="Album details"><h2 id="artDialogAlbum"></h2><p id="artDialogArtist"></p><div id="artDialogInfo" class="art-dialog-info"></div><section class="art-track-section" aria-label="Track listing"><h3>Tracks <span id="artTrackCount" class="muted"></span></h3><div id="artTrackList" class="art-track-list"></div></section></section></dialog>
 </div>
 <script src="./app.js" defer></script>
 </body></html>

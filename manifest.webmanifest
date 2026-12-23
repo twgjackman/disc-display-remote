@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Disc Display Remote",
   "short_name": "Disc Display",
-  "description": "Mobile-first BLE controller for the Gregg Jackman framed disc collection",
+  "description": "Browse the Gregg Jackman framed disc collection with optional Bluetooth remote control",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

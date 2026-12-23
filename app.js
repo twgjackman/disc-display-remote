@@ -1,4 +1,4 @@
-/* Disc Display Remote production v1.8.1 — no diagnostic or bench-test protocol */
+/* Disc Display Remote production v1.9.0 — browse offline; optional BLE control */
 'use strict';
 const SERVICE='aba54e10-58de-4f40-b0c8-d65de1250001';
 const COMMAND='aba54e10-58de-4f40-b0c8-d65de1250002';
@@ -12,7 +12,10 @@ const FRAME_ROWS=[
  [...Array(12)].map((_,i)=>i+24),[...Array(11)].map((_,i)=>i+36),
  [...Array(11)].map((_,i)=>i+47).concat(58)
 ];
-const discPoints=[...Array(57)].map((_,i)=>({slot:i+1}));
+const FRAME_OWNERS=['Kathy','Dan','Toby','Ben'];
+function savedValue(key,fallback){try{return localStorage.getItem(key)||fallback}catch(_){return fallback}}
+function storeValue(key,value){try{localStorage.setItem(key,String(value))}catch(_){}}
+const ownerPreference=savedValue('disc-display-owner','Toby');
 const CREDIT_ROWS=['spppgggssps','gpppppsgpgsp','gspgpggggpgg','ggsggggpppg','gpsssgspsgg'];
 const CREDIT=Object.fromEntries(CREDIT_ROWS.flatMap((s,r)=>[...s].map((v,i)=>[FRAME_ROWS[r][i],v])));
 const BLANKS={3:3,10:4,13:1,20:1,23:2,26:1,28:1,44:1,45:4,48:1};
@@ -42,12 +45,12 @@ async function loadAlbumMetadata(){
   for(const album of json.albums||[]){
    if(Number.isInteger(album.slot)&&album.slot>=1&&album.slot<=61)staticAlbums.set(album.slot,album);
   }
-  tracksRenderKey='';buildFrame();buildPortraitGrid();renderMeta();renderTracks();renderLibrary();renderLive();
+  tracksRenderKey='';buildFrame();buildPortraitGrid();if(state.simulated)setTestTrack(state.track||1);renderMeta();renderTracks();renderLibrary();renderLive();if($('artDialog').open)renderArtworkTracks();
  }catch(err){console.warn('Bundled track catalogue not available',err)}
 }
 
 const state={device:null,server:null,command:null,status:null,catalogueChar:null,nowPlayingChar:null,connected:false,
- slot:0,mode:1,carousel:false,playing:false,speaker:false,quiet:false,album:'',volume:32,seconds:0,duration:0,
+ slot:1,owner:FRAME_OWNERS.includes(ownerPreference)?ownerPreference:'Toby',simulated:false,connecting:false,mode:1,carousel:false,playing:false,speaker:false,quiet:false,album:'',volume:32,seconds:0,duration:0,
  track:0,totalTracks:0,title:'',artist:'',printed:'',viewOverride:null,catalogue:new Map(),lastVolume:32};
 let sendChain=Promise.resolve(),volumeTimer,toastTimer,fetching=false,gesture=null,artAvailable=true;
 const decoder=new TextDecoder();const encoder=new TextEncoder();
@@ -126,7 +129,8 @@ function albumEntry(n){
 }
 function albumName(n){const a=albumEntry(n);return a.name?.replace(/^\d{2}\s+/, '')||'Album artwork'}
 
-function connected(){return Boolean(state.server&&state.server.connected&&state.command)}
+function realConnected(){return Boolean(state.server&&state.server.connected&&state.command)}
+function connected(){return state.simulated||realConnected()}
 function saveCatalogue(){try{localStorage.setItem('disc-display-catalog-v1',JSON.stringify([...state.catalogue.values()]));}catch(_){}}
 function loadCatalogue(){try{const data=JSON.parse(localStorage.getItem('disc-display-catalog-v1')||'[]');for(const a of data)if(a&&Number.isInteger(a.slot))state.catalogue.set(a.slot,a)}catch(_){}}
 function crop(el,n){
@@ -162,7 +166,7 @@ function discButton(n,variant){
  b.dataset.slot=String(n);
  if(n===58){
   b.setAttribute('aria-label','Live albums and special artwork');b.title='Live albums';
-  const art=document.createElement('div');art.className='grammy-art';b.append(art);
+  const art=document.createElement('div');art.className='grammy-art'+(state.owner==='Kathy'?' kathy-vinyl':'');b.append(art);
   b.addEventListener('click',()=>openDialog('liveDialog'));return b;
  }
  b.setAttribute('aria-label','Select '+albumName(n));b.title=albumName(n);
@@ -240,12 +244,15 @@ function renderMeta(){
  const title=detail?.title||name;
  $('portraitAlbum').textContent=n?title:'Choose a disc';
  $('portraitArtist').textContent=n?(artist?artist+year:'Album selected'):'Tap an album in the collection';
- $('portraitMeta').textContent=n>=58?'Live / special album':'';
+ $('portraitMeta').textContent=n>=58?'Grammy album / live recording':'';
  crop($('portraitDisc'),n);
+ $('portraitDisc').classList.toggle('default-grammy',!n);
+ $('portraitDisc').classList.toggle('kathy-vinyl',!n&&state.owner==='Kathy');
+ $('portraitDetails').textContent=n?'Album artwork & tracks':'Grammy album & live recordings';
  crop($('playerCover'),n);crop($('fullscreenCover'),n);$('artDialogTitle').textContent=(detail?.artist?detail.artist+' · ':'')+(detail?.title||name);
  $('artDialogAlbum').textContent=n?(detail?.title||name):'Select an album';
  $('artDialogArtist').textContent=n?([detail?.artist,detail?.year].filter(Boolean).join(' · ')):'';
- $('portraitArtOpen').disabled=!n;
+ $('portraitArtOpen').disabled=false;
  $('albumLabel').textContent=n?(artist?artist+' · ':'')+title:'—';
  const sourceTracks=Array.isArray(detail?.tracks)?detail.tracks:[];
  const playingIndex=Number(state.track)-1;
@@ -258,12 +265,13 @@ function renderMeta(){
  $('modeCaption').textContent=['','E-ink display','LED display','Audio mode'][state.mode]||'Display';
  $('currentCaption').textContent=n?name:'No album selected';
  renderInfo();
+ if($('artDialog').open)renderArtworkTracks();
  for(const b of document.querySelectorAll('.frame-disc-button,.portrait-disc-button')){
  const displayed=Number(b.dataset.slot);
- const active=displayed===(n>=58?58:n);
+ const active=displayed===((n>=58||!n)?58:n);
  b.classList.toggle('selected',active);
  b.setAttribute('aria-pressed',String(active));
- if(displayed===58)b.title=active?'Live album selected: '+name:'Browse live albums and special artwork';
+ if(displayed===58)b.title=active&&n?'Special album selected: '+name:'Browse the Grammy album and live recordings';
 }
 }
 // A single audio file may combine consecutive numbered performances.
@@ -354,8 +362,23 @@ function populateInfo(root,detail){
 }
 function renderInfo(){
  const detail=salesInfo.get(Number(state.slot));
- for(const id of ['infoContent','artDialogInfo']){
+ for(const id of ['infoContent','artDialogInfo','portraitInfo']){
   const root=$(id);if(root)populateInfo(root,detail);
+ }
+}
+function renderArtworkTracks(){
+ const root=$('artTrackList');root.replaceChildren();
+ const rows=numberedTrackRows(Array.isArray(albumEntry(state.slot).tracks)?albumEntry(state.slot).tracks:[]);
+ $('artTrackCount').textContent=rows.length?' · '+rows[rows.length-1].end:'';
+ if(!rows.length){const p=document.createElement('p');p.className='muted';p.textContent='No track listing is available for this album.';root.append(p);return;}
+ let group=null;
+ for(const row of rows){
+  const name=text(row.record.group);
+  if(name!==group){group=name;if(name){const heading=document.createElement('h4');heading.className='art-track-group';heading.textContent=name;root.append(heading);}}
+  const item=document.createElement('div');item.className='art-track-row';
+  const number=document.createElement('span');number.className='track-index';number.textContent=row.label;
+  const title=document.createElement('span');title.textContent=row.displayTitle||row.record.title;
+  item.append(number,title);root.append(item);
  }
 }
 const collapsedTrackDiscs=new Map();
@@ -425,20 +448,20 @@ function renderTracks(){
  }
 }
 function renderSettings(){
- for(const b of document.querySelectorAll('[data-mode]')){
-  const selected=Number(b.dataset.mode)===state.mode;
-  b.classList.toggle('selected',selected);b.setAttribute('aria-pressed',String(selected));
- }
- for(const id of ['settingsCarousel','playerLoop']){
-  const b=$(id);b.classList.toggle('on',state.carousel);b.setAttribute('aria-pressed',String(state.carousel));
-  b.setAttribute('aria-label',state.carousel?'Carousel on · continuous albums':'Play once · carousel off');
-  b.title=state.carousel?'Carousel on':'Play once';
- }
- $('quietState').textContent=state.quiet?'Quiet':'Normal';$('deviceName').textContent=state.device?.name||'Not connected';
- if(document.activeElement!==$('settingsVolume'))$('settingsVolume').value=state.volume;
+ const b=$('playerLoop');b.classList.toggle('on',state.carousel);b.setAttribute('aria-pressed',String(state.carousel));
+ b.setAttribute('aria-label',state.carousel?'Carousel on · continuous albums':'Play once · carousel off');b.title=state.carousel?'Carousel on':'Play once';
+ $('frameOwner').value=state.owner;
+ $('simulateConnection').checked=state.simulated;
+ $('simulateConnection').disabled=realConnected()||state.connecting;
+ $('connectButton').disabled=state.connecting;
+ $('connectButton').textContent=state.connecting?'Connecting…':realConnected()?'Disconnect from Disc Display':'Connect to Disc Display';
  if(document.activeElement!==$('volumeSlider'))$('volumeSlider').value=state.volume;
- $('settingsVolumeValue').textContent=Math.round(state.volume/127*100)+'%';
-}function renderPlayer(){
+ $('connectionMessage').textContent=state.connectionError||(
+  realConnected()?'Connected to '+(state.device?.name||'Disc Display')+'.':
+  state.simulated?'Test connection active — no Bluetooth commands or audio output.':
+  'You can browse the entire collection without connecting.');
+}
+function renderPlayer(){
  const playing=!!state.playing,mute=state.volume===0;
  $('playPause').classList.toggle('is-playing',playing);$('playPause').setAttribute('aria-label',playing?'Pause':'Play');
  $('muteButton').classList.toggle('is-muted',mute);$('muteButton').setAttribute('aria-label',mute?'Unmute':'Mute');
@@ -450,31 +473,47 @@ function renderSettings(){
  slider.setAttribute('aria-valuetext','Current position '+formatSeconds(state.seconds)+'. Seeking not yet available.');
 }function isPortrait(){return matchMedia('(orientation:portrait)').matches}
 function renderView(){
- const p=isPortrait(),audio=state.mode===3;
+ const p=isPortrait(),ok=connected(),audio=ok&&state.mode===3;
  const showPlayer=audio&&(state.viewOverride==='player'||(state.viewOverride!=='frame'&&(p||state.playing)));
  $('framePage').hidden=showPlayer||p;
- $('portraitPage').hidden=!p; // background remains mounted behind player layer
+ $('portraitPage').hidden=!p;
  $('playerPage').hidden=!showPlayer;
- $('toPlayer').hidden=!audio;$('portraitPlayerButton').hidden=!p;
- document.body.classList.toggle('landscape',!p);document.body.classList.toggle('connected',state.connected);
+ $('toPlayer').hidden=!ok;$('portraitPlayerButton').hidden=!ok||!p;
+ document.body.classList.toggle('landscape',!p);document.body.classList.toggle('connected',ok);
  document.body.classList.toggle('player-open',showPlayer&&p);
  document.body.classList.toggle('player-active',showPlayer);
+ document.body.classList.toggle('test-connected',state.simulated);
  $('playerBack').hidden=p;
  if(!p&&!showPlayer)requestAnimationFrame(layoutLandscapeFrame);
  if(p)requestAnimationFrame(layoutPortraitGrid);
-}function renderConnection(){
+}
+function renderConnection(){
  const ok=connected();state.connected=ok;
- $('connectGate').hidden=ok;$('mainContent').hidden=!ok;
- $('linkButton').classList.toggle('online',ok);$('linkLabel').textContent=ok?'Connected':'Offline';
- if(!ok){$('gateMessage').textContent=state.device?'Not currently connected. Reconnect your previously authorised frame.':'Your collection is ready. Connect to control the physical display.';}
+ $('linkButton').classList.toggle('online',ok);$('linkLabel').textContent=state.simulated?'Test':ok?'Connected':'Browse';
  renderView();
 }
 function render(){renderConnection();renderMeta();renderPlayer();renderSettings();renderTracks();renderView();}
 function queueWrite(message){
- sendChain=sendChain.catch(()=>{}).then(async()=>{if(!connected())throw new Error('Not connected');await state.command.writeValueWithResponse(encoder.encode(message));return true;});
+ const server=state.server,characteristic=state.command;
+ sendChain=sendChain.catch(()=>{}).then(async()=>{
+  if(!realConnected()||state.server!==server||state.command!==characteristic)return false;
+  await characteristic.writeValueWithResponse(encoder.encode(message));return true;
+ });
  return sendChain.catch(err=>{flash('Bluetooth command failed: '+err.message);return false;});
 }
-async function command(message){if(!connected()){flash('Connect to your frame first');return false}return queueWrite(message)}
+function setTestTrack(index=1){
+ const album=albumEntry(state.slot),tracks=Array.isArray(album.tracks)?album.tracks:[];
+ state.totalTracks=tracks.length;state.track=tracks.length?Math.max(1,Math.min(tracks.length,index)):0;
+ state.title=tracks[state.track-1]?.title||'';state.artist=album.artist||'';state.seconds=0;state.duration=0;
+}
+async function command(message){
+ if(state.simulated){
+  if(message==='PREV'||message==='NEXTTRACK'){setTestTrack(state.track+(message==='PREV'?-1:1));render();}
+  return true;
+ }
+ if(!realConnected())return false;
+ return queueWrite(message);
+}
 function scheduleVolume(n){n=Math.max(0,Math.min(127,Math.round(n)));state.volume=n;renderSettings();renderPlayer();clearTimeout(volumeTimer);volumeTimer=setTimeout(()=>command('VOL:'+n),160);}
 function applyStatus(raw){
  const obj={};for(const part of text(raw).split(';')){const idx=part.indexOf('=');if(idx>0)obj[part.slice(0,idx)]=part.slice(idx+1);}
@@ -507,71 +546,106 @@ function applyNowPlaying(raw){
  renderMeta();renderPlayer();renderTracks();
  }catch(e){console.warn('Unrecognised Now Playing payload',e);}
 }
-function disconnect(){
- try{state.server?.disconnect()}catch(_){}state.server=null;state.command=null;state.status=null;state.catalogueChar=null;state.nowPlayingChar=null;state.connected=false;renderConnection();
+function resetPlaybackState(){
+ pendingSelection.slot=null;clearTimeout(volumeTimer);state.playing=false;state.track=0;state.title='';state.artist='';state.printed='';state.totalTracks=0;state.seconds=0;state.duration=0;state.carousel=false;state.quiet=false;state.speaker=false;state.mode=1;state.viewOverride='frame';tracksRenderKey='';
 }
-function onDisconnected(){disconnect();flash('Display disconnected. Reconnect when it is available.');}
+function disconnect(){
+ const dev=state.device,server=state.server;
+ dev?.removeEventListener('gattserverdisconnected',onDisconnected);
+ state.server=null;state.command=null;state.status=null;state.catalogueChar=null;state.nowPlayingChar=null;state.connected=false;state.simulated=false;state.connectionError='';
+ try{server?.disconnect()}catch(_){}
+ resetPlaybackState();render();
+}
+function onDisconnected(){disconnect();flash('Display disconnected. You can continue browsing.');}
 async function attachDevice(dev){
- $('connectButton').disabled=true;$('connectButton').textContent='Connecting…';
+ disconnect();state.device=dev;
  try{
-  disconnect();state.device=dev;
-  const server=await dev.gatt.connect();const service=await server.getPrimaryService(SERVICE);
+  const server=await dev.gatt.connect();state.server=server;
+  const service=await server.getPrimaryService(SERVICE);
   const cmd=await service.getCharacteristic(COMMAND);
   const status=await service.getCharacteristic(STATUS);
   const cat=await service.getCharacteristic(CATALOGUE);
   const np=await service.getCharacteristic(NOWPLAYING);
-  dev.removeEventListener('gattserverdisconnected',onDisconnected);
   dev.addEventListener('gattserverdisconnected',onDisconnected);
-  state.server=server;state.command=cmd;state.status=status;state.catalogueChar=cat;state.nowPlayingChar=np;
-  status.addEventListener('characteristicvaluechanged',e=>applyStatus(decoder.decode(e.target.value)));
-  np.addEventListener('characteristicvaluechanged',e=>applyNowPlaying(decoder.decode(e.target.value)));
+  state.command=cmd;state.status=status;state.catalogueChar=cat;state.nowPlayingChar=np;
+  status.addEventListener('characteristicvaluechanged',e=>{if(state.status===status)applyStatus(decoder.decode(e.target.value));});
+  np.addEventListener('characteristicvaluechanged',e=>{if(state.nowPlayingChar===np)applyNowPlaying(decoder.decode(e.target.value));});
   await status.startNotifications();await np.startNotifications();
-  renderConnection();
+  state.viewOverride=null;renderConnection();
   try{applyStatus(decoder.decode(await status.readValue()))}catch(_){}
   try{applyNowPlaying(decoder.decode(await np.readValue()))}catch(_){}
   command('TIME:'+Math.floor(Date.now()/1000));
-  flash('Connected to '+dev.name);
+  closeDialog('settingsDialog');render();flash('Connected to '+dev.name);
   void fetchCatalogue();
- }catch(err){disconnect();$('gateMessage').textContent='Could not connect: '+err.message;}
- finally{$('connectButton').disabled=false;$('connectButton').textContent='Connect to Disc Display';}
+ }catch(err){disconnect();state.connectionError='Could not connect: '+err.message;}
 }
 async function connectPicker(){
- if(!navigator.bluetooth){$('gateMessage').textContent='Web Bluetooth is unavailable here. Open this HTTPS app in Chrome on Android or a compatible desktop browser.';return;}
+ if(state.connecting)return;
+ if(realConnected()){disconnect();return;}
+ state.connectionError='';
+ if(!navigator.bluetooth){
+  state.connectionError='Web Bluetooth is unavailable in this browser. Open the HTTPS app in Chrome on Android, a compatible desktop browser, or a Web Bluetooth-enabled iOS browser.';
+  renderSettings();return;
+ }
+ state.connecting=true;renderSettings();
  try{const device=await navigator.bluetooth.requestDevice({filters:[{namePrefix:'Disc Display Remote'}],optionalServices:[SERVICE]});await attachDevice(device);}
- catch(err){if(err.name!=='NotFoundError')$('gateMessage').textContent='Connection not completed: '+err.message;}
+ catch(err){if(err.name!=='NotFoundError')state.connectionError='Connection not completed: '+err.message;}
+ finally{state.connecting=false;render();}
 }
-async function reconnectGranted(){
- if(!navigator.bluetooth?.getDevices)return false;
- try{const granted=(await navigator.bluetooth.getDevices()).filter(d=>d.name?.startsWith('Disc Display Remote'));
- if(!granted.length)return false;
- $('retryButton').hidden=false;
- if(!state.connected){state.device=granted[0];$('gateMessage').textContent='Previously authorised frame found. You can reconnect without choosing it again.';}
- return true;
- }catch(_){return false;}
+function setFrameOwner(owner){
+ if(!FRAME_OWNERS.includes(owner))return;
+ state.owner=owner;storeValue('disc-display-owner',owner);
+ $('specialSurfaceLabel').textContent=owner==='Kathy'?'Grammy disc':'E-ink display';
+ document.body.classList.toggle('kathy-frame',owner==='Kathy');
+ buildFrame();buildPortraitGrid();render();
+}
+function setTestConnection(enabled){
+ if(realConnected()||state.connecting)return;
+ resetPlaybackState();state.connectionError='';state.simulated=enabled;
+ if(enabled){if(!state.slot)state.slot=1;state.mode=3;state.viewOverride='frame';setTestTrack();}
+ render();
 }
 async function fetchCatalogue(){
- if(fetching||!connected())return;fetching=true;
+ if(fetching||!realConnected())return;fetching=true;
+ const catalogueChar=state.catalogueChar;
  try{let count=62;const fetched=new Map();
   for(let page=0;page<Math.min(35,Math.ceil(count/3));page++){
-   if(!connected())break;
-   const sent=await command('PAGE:'+page);if(!sent)break;
+   if(!realConnected()||state.catalogueChar!==catalogueChar)break;
+   const sent=await queueWrite('PAGE:'+page);if(!sent)break;
    let raw='',valid=false;
-   for(let attempt=0;attempt<5;attempt++){await wait(140);raw=decoder.decode(await state.catalogueChar.readValue());if(raw.startsWith('page='+page+';')){valid=true;break;}}
+   for(let attempt=0;attempt<5;attempt++){await wait(140);raw=decoder.decode(await catalogueChar.readValue());if(raw.startsWith('page='+page+';')){valid=true;break;}}
    if(!valid)continue;
    const lines=raw.split('\n');const m=lines.shift()||'';const countMatch=/count=(\d+)/.exec(m);if(countMatch)count=Number(countMatch[1])||count;
    for(const line of lines){const fields=line.split('|');if(fields.length<2)continue;const slot=Number(fields[0]);if(!Number.isInteger(slot))continue;const name=text(fields[1]);const tracks=Number(fields[2])||0;fetched.set(slot,{slot,name,tracks});}
   }
+  if(state.catalogueChar!==catalogueChar)return;
   for(const a of fetched.values())state.catalogue.set(a.slot,a);
   saveCatalogue();renderMeta();renderLibrary();renderLive();renderTracks();
  }catch(err){console.warn('Album catalogue unavailable',err);}
  finally{fetching=false;}
 }
-function selectAlbum(n){n=Number(n);if(!Number.isInteger(n)||n<0||n>99)return;state.slot=n;pendingSelection.slot=n;pendingSelection.until=Date.now()+4200;
- if(state.mode===3)state.viewOverride='player';
- command('ALBUM:'+n).then(ok=>{if(!ok)pendingSelection.slot=null});
+function selectAlbum(n){
+ n=Number(n);if(!Number.isInteger(n)||n<1||n>61)return;
+ state.slot=n;
+ const ok=connected();
+ if(ok){
+  if(state.simulated)setTestTrack();
+  else{pendingSelection.slot=n;pendingSelection.until=Date.now()+4200;}
+  if(state.mode===3)state.viewOverride='player';
+  command('ALBUM:'+n).then(sent=>{if(!sent&&pendingSelection.slot===n)pendingSelection.slot=null;});
+ }else{resetPlaybackState();}
  render();for(const d of ['libraryDialog','liveDialog'])closeDialog(d);
+ if(!ok||state.mode!==3){
+  if(isPortrait())$('portraitArtOpen').scrollIntoView({block:'start',behavior:'instant'});
+  else openDialog('artDialog');
+ }
 }
-function openDialog(id){const el=$(id);if(id==='libraryDialog')renderLibrary();if(id==='liveDialog')renderLive();if(!el.open)el.showModal();}
+function openDialog(id){
+ const el=$(id);if(id==='libraryDialog')renderLibrary();if(id==='liveDialog')renderLive();
+ if(id==='artDialog'){renderMeta();renderArtworkTracks();el.scrollTop=0;}
+ if(id==='settingsDialog')renderSettings();
+ if(!el.open)el.showModal();
+}
 function closeDialog(id){const el=$(id);if(el?.open)el.close();}
 function sheetRow(n){const a=albumEntry(n);const button=document.createElement('button');button.type='button';button.className='sheet-item';const art=discElement(n);
  const details=document.createElement('span');details.className='sheet-item-text';const title=document.createElement('strong');title.textContent=a.title||albumName(n);const sub=document.createElement('small');const count=Array.isArray(a.tracks)?a.tracks.length:Number(a.tracks)||0;sub.textContent=(a.artist?a.artist+' · ':'')+(a.year||'')+(n>=58?' · Live / special':'')+(count?' · '+count+' tracks':'');details.append(title,sub);
@@ -622,7 +696,7 @@ function renderLibrary(){
    button.append(number,title);
    button.addEventListener('click',()=>{
     selectAlbum(match.album.slot);closeDialog('libraryDialog');
-    flash('Album selected; jumping to a specific track needs a firmware command.');
+    if(connected())flash('Album selected; jumping to a specific track needs a firmware command.');
    });
    groupBody.append(button);
   }
@@ -632,12 +706,13 @@ function renderLibrary(){
   root.classList.toggle('empty-search',!albums.length&&!tracks.length);
  }else root.classList.remove('empty-search');
 }
-function renderLive(){const root=$('liveList');root.replaceChildren();let slots=[58,59,60,61];const detected=[...state.catalogue.keys()].filter(n=>n>57&&n<100);if(detected.length)slots=detected;for(const n of slots)root.append(sheetRow(n));}
-function setPlayback(){command(state.playing?'PAUSE':'PLAY');state.playing=!state.playing;renderPlayer();renderView();}
+function renderLive(){const root=$('liveList');root.replaceChildren();for(const n of [58,59,60,61])root.append(sheetRow(n));}
+function setPlayback(){if(!connected())return;command(state.playing?'PAUSE':'PLAY');state.playing=!state.playing;renderPlayer();renderView();}
 function prevAlbum(){let s=state.slot-1;if(s<1||s>57)s=57;selectAlbum(s);}
 function nextAlbum(){let s=state.slot+1;if(s<1||s>57)s=1;selectAlbum(s);}
-function toggleCarousel(){command('CAROUSEL');state.carousel=!state.carousel;renderSettings();}
+function toggleCarousel(){if(!connected())return;command('CAROUSEL');state.carousel=!state.carousel;renderSettings();}
 function showPlayer(){
+ if(!connected())return;
  if(state.mode!==3){state.mode=3;command('MODE:3');}
  state.viewOverride='player';render();
 }
@@ -699,8 +774,9 @@ function wire(){
   window.visualViewport.addEventListener('scroll',updateSearchViewport);
  }
  $('connectButton').addEventListener('click',connectPicker);
- $('retryButton').addEventListener('click',async()=>{if(state.device)await attachDevice(state.device);else connectPicker()});
- $('linkButton').addEventListener('click',()=>{if(connected())openDialog('settingsDialog');else if(state.device)attachDevice(state.device);else connectPicker()});
+ $('linkButton').addEventListener('click',()=>openDialog('settingsDialog'));
+ $('frameOwner').addEventListener('change',e=>setFrameOwner(e.target.value));
+ $('simulateConnection').addEventListener('change',e=>setTestConnection(e.target.checked));
  $('settingsButton').addEventListener('click',()=>openDialog('settingsDialog'));
  $('frameSettingsButton').addEventListener('click',()=>openDialog('settingsDialog'));
  for(const b of document.querySelectorAll('.close-dialog'))b.addEventListener('click',()=>closeDialog(b.dataset.close));
@@ -756,26 +832,20 @@ function wire(){
   if(e.key==='Escape'){e.preventDefault();hidePlayer();}
  });
  $('artZone').addEventListener('click',()=>openDialog('artDialog'));
- $('portraitArtOpen').addEventListener('click',()=>{if(state.slot)openDialog('artDialog');else flash('Choose an album to view its artwork.');});
+ const showSelectedDetails=()=>openDialog(state.slot?'artDialog':'liveDialog');
+ $('portraitArtOpen').addEventListener('click',showSelectedDetails);
+ $('portraitDetails').addEventListener('click',showSelectedDetails);
  $('playPause').addEventListener('click',setPlayback);
  $('previousTrack').addEventListener('click',()=>command('PREV'));
  $('nextTrack').addEventListener('click',()=>command('NEXTTRACK'));
  setupCarouselHold('playerLoop');
- setupCarouselHold('settingsCarousel');
  $('carouselHelpClose').addEventListener('click',()=>$('carouselHelpDialog').close());
  $('carouselHelpDialog').addEventListener('click',event=>{if(event.target===$('carouselHelpDialog'))$('carouselHelpDialog').close();});
- for(const b of document.querySelectorAll('[data-mode]'))b.addEventListener('click',()=>{
-  const m=Number(b.dataset.mode);state.mode=m;state.viewOverride=null;command('MODE:'+m);render();
- });
- $('slower').addEventListener('click',()=>{command('SLOWER');flash('Carousel speed reduced')});
- $('faster').addEventListener('click',()=>{command('FASTER');flash('Carousel speed increased')});
- $('settingsVolume').addEventListener('input',e=>scheduleVolume(Number(e.target.value)));
  $('volumeSlider').addEventListener('input',e=>scheduleVolume(Number(e.target.value)));
  $('muteButton').addEventListener('click',()=>{
   if(state.volume>0){state.lastVolume=state.volume;scheduleVolume(0)}
   else scheduleVolume(Math.max(1,state.lastVolume));renderPlayer();
  });
- $('settingsDisconnect').addEventListener('click',()=>{closeDialog('settingsDialog');disconnect()});
  $('seekBar').addEventListener('input',e=>{e.target.value=String(state.seconds);flash('Seeking needs a BLE firmware update; no seek command sent.')});
  $('seekBar').addEventListener('change',e=>e.target.value=String(state.seconds));
  window.addEventListener('orientationchange',()=>setTimeout(()=>{renderView();layoutPortraitGrid();layoutLandscapeFrame()},160));
@@ -788,9 +858,8 @@ function wire(){
  });
 }
 async function init(){
- loadCatalogue();buildFrame();buildPortraitGrid();wire();renderLibrary();renderLive();render();void loadAlbumMetadata();void loadSalesMetadata();
+ loadCatalogue();wire();setFrameOwner(state.owner);renderLibrary();renderLive();
+ void loadAlbumMetadata();void loadSalesMetadata();
  if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
- if(!navigator.bluetooth){$('gateMessage').textContent='Web Bluetooth is not supported in this browser. Use Chrome on Android or a compatible desktop browser over HTTPS.';}
- await reconnectGranted();
 }
 document.addEventListener('DOMContentLoaded',init);

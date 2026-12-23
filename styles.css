@@ -2,24 +2,24 @@
 /* In connected landscape the frame itself is the UI; only settings stays visible. */
 .frame-fallback{pointer-events:none}
 @media (orientation:landscape){
- body.connected .topbar{position:fixed;top:8px;right:8px;left:auto;width:auto;height:auto;padding:0;background:transparent;border:0;backdrop-filter:none;z-index:12}
- body.connected .topbar .brand,body.connected .topbar .link-chip{display:none}
- body.connected .topbar .icon-button{background:#0b1718c9;border:1px solid #ffffff4d;border-radius:50%;width:42px;height:42px}
- body.connected .mode-status{display:none}
- body.connected .frame-page{max-width:none;padding:5px 5px 0}
- body.connected .frame-wrap{width:min(100%,calc((100dvh - 12px) * 1.435547));height:auto;margin:auto}
- body.connected .frame-page:not(.audio-visible) .frame-foot{display:none}
- body.connected .audio-visible .frame-foot{position:fixed;z-index:7;left:9px;bottom:9px;padding:5px 7px;background:#102023dc;border:1px solid #607473;border-radius:12px}
- body.connected .audio-visible #openLibrary,body.connected .audio-visible #openLive{display:none}
- body.connected .frame-page .mini-player{position:fixed;right:9px;bottom:8px;width:min(310px,55vw);z-index:8}
- body.connected .player-page{padding-top:5px}
+ body.collection-ready .topbar{position:fixed;top:8px;right:8px;left:auto;width:auto;height:auto;padding:0;background:transparent;border:0;backdrop-filter:none;z-index:12}
+ body.collection-ready .topbar .brand,body.collection-ready .topbar .link-chip{display:none}
+ body.collection-ready .topbar .icon-button{background:#0b1718c9;border:1px solid #ffffff4d;border-radius:50%;width:42px;height:42px}
+ body.collection-ready .mode-status{display:none}
+ body.collection-ready .frame-page{max-width:none;padding:5px 5px 0}
+ body.collection-ready .frame-wrap{width:min(100%,calc((100dvh - 12px) * 1.435547));height:auto;margin:auto}
+ body.collection-ready .frame-page:not(.audio-visible) .frame-foot{display:none}
+ body.collection-ready .audio-visible .frame-foot{position:fixed;z-index:7;left:9px;bottom:9px;padding:5px 7px;background:#102023dc;border:1px solid #607473;border-radius:12px}
+ body.collection-ready .audio-visible #openLibrary,body.collection-ready .audio-visible #openLive{display:none}
+ body.collection-ready .frame-page .mini-player{position:fixed;right:9px;bottom:8px;width:min(310px,55vw);z-index:8}
+ body.collection-ready .player-page{padding-top:5px}
 }
 @media (max-height:500px) and (orientation:landscape){
- body.connected .frame-page{max-width:none;padding:2px}
- body.connected .frame-wrap{width:min(100%,calc((100dvh - 5px) * 1.435547))}
- body.connected .player-heading{margin-bottom:5px}
- body.connected .player-heading .tertiary{min-height:30px;padding:3px 9px}
- body.connected .player-content{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr)}
+ body.collection-ready .frame-page{max-width:none;padding:2px}
+ body.collection-ready .frame-wrap{width:min(100%,calc((100dvh - 5px) * 1.435547))}
+ body.collection-ready .player-heading{margin-bottom:5px}
+ body.collection-ready .player-heading .tertiary{min-height:30px;padding:3px 9px}
+ body.collection-ready .player-content{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr)}
 }
 
 /* v1.1 artwork from Track Listing.docx & Discs 2x4.pptx */
@@ -56,14 +56,14 @@
 .frame-foot .selection-label{display:none}
 .frame-foot #toPlayer{background:#1c2d30d9;border:1px solid #a4a991;color:#fff}
 @media(orientation:landscape){
- body.connected .frame-page{width:100%;height:100dvh;padding:0!important;max-width:none!important}
- body.connected .frame-stage{width:100vw;height:100dvh}
- body.connected .frame-rows{inset:1.0% .55% 5.3%}
- body.connected .frame-foot{position:fixed;left:auto;right:12px;bottom:9px;z-index:12;margin:0;padding:0;background:none;border:0}
- body.connected .frame-foot[hidden]{display:none}
- body.connected .frame-foot .foot-buttons{justify-content:flex-end}
- body.connected .frame-foot #toPlayer{min-height:34px;padding:6px 10px}
- body.connected .topbar .icon-button{box-shadow:0 2px 9px #0008}
+ body.collection-ready .frame-page{width:100%;height:100dvh;padding:0!important;max-width:none!important}
+ body.collection-ready .frame-stage{width:100vw;height:100dvh}
+ body.collection-ready .frame-rows{inset:1.0% .55% 5.3%}
+ body.collection-ready .frame-foot{position:fixed;left:auto;right:12px;bottom:9px;z-index:12;margin:0;padding:0;background:none;border:0}
+ body.collection-ready .frame-foot[hidden]{display:none}
+ body.collection-ready .frame-foot .foot-buttons{justify-content:flex-end}
+ body.collection-ready .frame-foot #toPlayer{min-height:34px;padding:6px 10px}
+ body.collection-ready .topbar .icon-button{box-shadow:0 2px 9px #0008}
 }
 @media(orientation:portrait){
  .portrait-page{display:block!important;max-width:700px;padding:10px 6px calc(90px + env(safe-area-inset-bottom));margin:0 auto}
@@ -218,84 +218,84 @@ dialog.search-sheet{position:fixed!important;top:var(--search-top,max(8px,env(sa
 .frame-disc-button .platinum-blank,.portrait-disc-button .platinum-blank{z-index:2}
 .frame-disc-button .grammy-art,.portrait-disc-button .grammy-art{z-index:4}
 @media(orientation:landscape){
- body.connected .frame-page{height:100dvh!important;max-width:none!important;padding:0!important}
- body.connected .frame-stage{height:100dvh!important}
- body.connected .frame-rows{inset:0.9% .45% clamp(41px,10.2%,59px)!important}
- body.connected .frame-footer{height:clamp(37px,9.4%,55px)}
- body.connected .frame-footer #toPlayer{
+ body.collection-ready .frame-page{height:100dvh!important;max-width:none!important;padding:0!important}
+ body.collection-ready .frame-stage{height:100dvh!important}
+ body.collection-ready .frame-rows{inset:0.9% .45% clamp(41px,10.2%,59px)!important}
+ body.collection-ready .frame-footer{height:clamp(37px,9.4%,55px)}
+ body.collection-ready .frame-footer #toPlayer{
   display:flex;position:static;min-height:30px;padding:4px 9px;
   background:#102328d9;border:1px solid #354a4ac9;
  }
- body.connected .frame-footer #toPlayer[hidden]{display:none!important}
- body.connected .topbar{display:none!important}
- body.connected.player-active #playerPage{
+ body.collection-ready .frame-footer #toPlayer[hidden]{display:none!important}
+ body.collection-ready .topbar{display:none!important}
+ body.collection-ready.player-active #playerPage{
   position:fixed;inset:0;display:block;margin:0!important;
   width:100vw;max-width:none;height:100dvh;padding:0 8px 0;
   border:0;overflow:hidden;background:#101719;
  }
- body.connected.player-active .player-heading{
+ body.collection-ready.player-active .player-heading{
   position:absolute;left:0;top:0;right:0;z-index:30;
   height:0!important;min-height:0;margin:0!important;padding:0!important;
   background:transparent!important;
  }
- body.connected.player-active #playerBack{
+ body.collection-ready.player-active #playerBack{
   display:grid;place-items:center;position:fixed;left:7px;top:6px;
   width:35px;min-height:35px;height:35px;z-index:30;
   padding:0;background:#132528e0;border:1px solid #52676a;
   border-radius:8px;font-size:27px;font-weight:300;line-height:1;
  }
- body.connected.player-active .landscape-now-title,
- body.connected.player-active .player-heading .heading-spacer{display:none!important}
- body.connected.player-active .player-content{
+ body.collection-ready.player-active .landscape-now-title,
+ body.collection-ready.player-active .player-heading .heading-spacer{display:none!important}
+ body.collection-ready.player-active .player-content{
   display:grid;grid-template-columns:minmax(0,0.98fr) minmax(0,1.12fr);
   gap:11px;width:100%;height:100dvh;max-height:100dvh;min-height:0;
   align-items:stretch;padding:3px 0;
  }
- body.connected.player-active .player-hero{
+ body.collection-ready.player-active .player-hero{
   display:flex;flex-direction:column;justify-content:space-evenly;
   gap:1px;width:100%;height:100%;max-height:100%;
   overflow:hidden!important;min-width:0;min-height:0;
   padding:2px 5px 3px;
  }
- body.connected.player-active .album-control-row{
+ body.collection-ready.player-active .album-control-row{
   flex:0 1 auto;width:min(100%,calc(45dvh + 75px));
   max-width:min(100%,420px);height:auto;min-height:0;
   grid-template-columns:34px minmax(0,1fr) 34px;
   gap:5px;margin:0 auto;
  }
- body.connected.player-active .art-zone{
+ body.collection-ready.player-active .art-zone{
   max-width:min(43dvh,330px)!important;width:100%!important;
   height:auto!important;margin:auto;
  }
- body.connected.player-active .vertical-volume,
- body.connected.player-active .stereo-meters{
+ body.collection-ready.player-active .vertical-volume,
+ body.collection-ready.player-active .stereo-meters{
   max-height:min(43dvh,330px)!important;
  }
- body.connected.player-active .playing-details{
+ body.collection-ready.player-active .playing-details{
   flex:0 0 auto;width:100%;padding:1px 0 1px;
  }
- body.connected.player-active .playing-details h1{
+ body.collection-ready.player-active .playing-details h1{
   margin:0;font-size:clamp(.94rem,2.4vmin,1.15rem);line-height:1.15;
   max-height:2.4em;overflow:hidden;
  }
- body.connected.player-active .playing-details p{
+ body.collection-ready.player-active .playing-details p{
   line-height:1.2;font-size:clamp(.7rem,1.8vmin,.82rem);
  }
- body.connected.player-active .seeker{flex:0 0 auto;width:100%;margin:0;}
- body.connected.player-active .seeker input{margin:0;width:100%;height:12px;}
- body.connected.player-active .timeline{font-size:.62rem;}
- body.connected.player-active .transport{
+ body.collection-ready.player-active .seeker{flex:0 0 auto;width:100%;margin:0;}
+ body.collection-ready.player-active .seeker input{margin:0;width:100%;height:12px;}
+ body.collection-ready.player-active .timeline{font-size:.62rem;}
+ body.collection-ready.player-active .transport{
   flex:0 0 auto;max-width:400px;min-height:44px;
   margin:1px auto 2px;justify-content:space-between;
  }
- body.connected.player-active .transport button{
+ body.collection-ready.player-active .transport button{
   min-height:37px;width:38px;flex-basis:38px;
  }
- body.connected.player-active .transport .play-primary{
+ body.collection-ready.player-active .transport .play-primary{
   width:45px;height:45px;min-height:45px;flex-basis:45px;padding:10px;
  }
- body.connected.player-active .transport .play-primary .ui-icon{width:23px;height:23px;}
- body.connected.player-active .tracks-panel{
+ body.collection-ready.player-active .transport .play-primary .ui-icon{width:23px;height:23px;}
+ body.collection-ready.player-active .tracks-panel{
   height:100%;max-height:none!important;min-height:0;
   overflow-y:auto;padding:11px 12px 20px;
   border-radius:10px;align-self:stretch;
@@ -350,13 +350,13 @@ dialog.search-sheet{position:fixed!important;top:var(--search-top,max(8px,env(sa
  .player-page .player-overline{font-size:.66rem;}
 }
 @media (max-height:370px) and (orientation:landscape){
- body.connected.player-active .art-zone{max-width:37dvh!important}
- body.connected.player-active .vertical-volume,
- body.connected.player-active .stereo-meters{max-height:37dvh!important}
- body.connected.player-active .album-control-row{width:min(100%,calc(39dvh + 75px))}
- body.connected.player-active .playing-details h1{font-size:.93rem}
- body.connected.player-active .transport{min-height:39px}
- body.connected.player-active .transport .play-primary{width:41px;height:41px;min-height:41px;flex-basis:41px}
+ body.collection-ready.player-active .art-zone{max-width:37dvh!important}
+ body.collection-ready.player-active .vertical-volume,
+ body.collection-ready.player-active .stereo-meters{max-height:37dvh!important}
+ body.collection-ready.player-active .album-control-row{width:min(100%,calc(39dvh + 75px))}
+ body.collection-ready.player-active .playing-details h1{font-size:.93rem}
+ body.collection-ready.player-active .transport{min-height:39px}
+ body.collection-ready.player-active .transport .play-primary{width:41px;height:41px;min-height:41px;flex-basis:41px}
 }
 /* Meters represent visually plausible level activity, NOT measured audio.
    The colour ramp is anchored to the entire track: short green bars cannot
@@ -600,23 +600,23 @@ dialog.search-sheet{position:fixed!important;top:var(--search-top,max(8px,env(sa
  dialog.sheet#settingsDialog .sheet-head{top:-15px;margin-top:-8px;padding:5px 0 10px}
 }
 @media(orientation:landscape){
- body.connected.player-active .player-content{align-items:stretch!important}
- body.connected.player-active .player-side{
+ body.collection-ready.player-active .player-content{align-items:stretch!important}
+ body.collection-ready.player-active .player-side{
   display:flex;flex-direction:column;width:100%;height:100%;
   min-height:0;gap:10px;overflow:hidden;
  }
- body.connected.player-active .player-side .info-panel{flex:0 0 auto}
- body.connected.player-active .player-side .info-content{padding:8px 12px;gap:7px}
- body.connected.player-active .player-side .info-chip{min-height:25px;padding:3px 8px;font-size:.72rem}
- body.connected.player-active .player-side .info-sales strong{font-size:1.05rem}
- body.connected.player-active .player-side .tracks-panel{
+ body.collection-ready.player-active .player-side .info-panel{flex:0 0 auto}
+ body.collection-ready.player-active .player-side .info-content{padding:8px 12px;gap:7px}
+ body.collection-ready.player-active .player-side .info-chip{min-height:25px;padding:3px 8px;font-size:.72rem}
+ body.collection-ready.player-active .player-side .info-sales strong{font-size:1.05rem}
+ body.collection-ready.player-active .player-side .tracks-panel{
   flex:1 1 0;height:auto!important;min-height:0!important;
   max-height:none!important;margin:0!important;padding:0!important;
   border:1px solid var(--line);border-radius:15px;
   background:#1b292cba;overflow-y:auto!important;
   scrollbar-width:thin;
  }
- body.connected.player-active .player-side .tracks-panel.collapsed{flex:0 0 auto!important;overflow:hidden!important}
+ body.collection-ready.player-active .player-side .tracks-panel.collapsed{flex:0 0 auto!important;overflow:hidden!important}
  .panel-toggle{min-height:42px;padding:8px 11px;font-size:.88rem}
  .info-content{font-size:.75rem}
 }
@@ -733,44 +733,44 @@ dialog.search-sheet{position:fixed!important;top:var(--search-top,max(8px,env(sa
  .player-page:not([hidden]) .heading-spacer{display:none!important}
 }
 @media(orientation:landscape){
- body.connected.player-active .player-hero{
+ body.collection-ready.player-active .player-hero{
   justify-content:space-evenly!important;
   gap:0!important;
  }
- body.connected.player-active .album-control-row{
+ body.collection-ready.player-active .album-control-row{
   width:min(100%,calc(34dvh + 74px))!important;
   max-width:min(100%,340px)!important;
  }
- body.connected.player-active .art-zone{
+ body.collection-ready.player-active .art-zone{
   max-width:min(33dvh,250px)!important;
  }
- body.connected.player-active .vertical-volume,
- body.connected.player-active .stereo-meters{
+ body.collection-ready.player-active .vertical-volume,
+ body.collection-ready.player-active .stereo-meters{
   max-height:min(33dvh,250px)!important;
  }
- body.connected.player-active .inline-info{
+ body.collection-ready.player-active .inline-info{
   flex:0 0 auto;width:100%;padding:0 3px!important;margin:3px auto 0!important;
  }
- body.connected.player-active .inline-info .info-title{font-size:.68rem;margin:0 0 3px}
- body.connected.player-active .inline-info .info-content{gap:5px!important}
- body.connected.player-active .inline-info .info-certifications{gap:4px}
- body.connected.player-active .inline-info .info-chip{font-size:.67rem;padding:2px 7px;min-height:23px}
- body.connected.player-active .inline-info .info-sales strong{font-size:.96rem}
- body.connected.player-active .inline-info .info-sales span{font-size:.66rem}
- body.connected.player-active .player-side .tracks-panel{
+ body.collection-ready.player-active .inline-info .info-title{font-size:.68rem;margin:0 0 3px}
+ body.collection-ready.player-active .inline-info .info-content{gap:5px!important}
+ body.collection-ready.player-active .inline-info .info-certifications{gap:4px}
+ body.collection-ready.player-active .inline-info .info-chip{font-size:.67rem;padding:2px 7px;min-height:23px}
+ body.collection-ready.player-active .inline-info .info-sales strong{font-size:.96rem}
+ body.collection-ready.player-active .inline-info .info-sales span{font-size:.66rem}
+ body.collection-ready.player-active .player-side .tracks-panel{
   flex:1 1 auto!important;height:100%!important;max-height:none!important;
   overflow-y:auto!important;
  }
- body.connected.player-active .tracks-heading{position:sticky;top:0;z-index:2;padding:8px 11px}
- body.connected.player-active .player-side .track-list{padding:5px 7px 12px}
+ body.collection-ready.player-active .tracks-heading{position:sticky;top:0;z-index:2;padding:8px 11px}
+ body.collection-ready.player-active .player-side .track-list{padding:5px 7px 12px}
 }
 @media(orientation:landscape) and (max-height:370px){
- body.connected.player-active .album-control-row{width:min(100%,calc(27dvh + 74px))!important}
- body.connected.player-active .art-zone{max-width:26dvh!important}
- body.connected.player-active .vertical-volume,
- body.connected.player-active .stereo-meters{max-height:26dvh!important}
- body.connected.player-active .playing-details h1{font-size:.84rem!important}
- body.connected.player-active .inline-info .info-title{margin-bottom:1px}
+ body.collection-ready.player-active .album-control-row{width:min(100%,calc(27dvh + 74px))!important}
+ body.collection-ready.player-active .art-zone{max-width:26dvh!important}
+ body.collection-ready.player-active .vertical-volume,
+ body.collection-ready.player-active .stereo-meters{max-height:26dvh!important}
+ body.collection-ready.player-active .playing-details h1{font-size:.84rem!important}
+ body.collection-ready.player-active .inline-info .info-title{margin-bottom:1px}
 }
 @media(prefers-reduced-motion:reduce){.track-disc-chevron{transition:none}}
 
@@ -872,60 +872,60 @@ dialog.search-sheet{position:fixed!important;top:var(--search-top,max(8px,env(sa
    Individual column lists scroll, never the surrounding page. */
 @media(orientation:landscape){
  html,body{max-width:100vw;overflow-x:hidden}
- body.connected{
+ body.collection-ready{
   width:100vw!important;height:100dvh!important;max-height:100dvh!important;
   min-height:0!important;overflow:hidden!important;
  }
- body.connected #app,
- body.connected #mainContent{
+ body.collection-ready #app,
+ body.collection-ready #mainContent{
   width:100vw!important;height:100dvh!important;
   max-height:100dvh!important;overflow:hidden!important;
  }
- body.connected #framePage,
- body.connected #frameStage{
+ body.collection-ready #framePage,
+ body.collection-ready #frameStage{
   max-height:100dvh!important;height:100dvh!important;
   overflow:hidden!important;
  }
- body.connected.player-active #playerPage{
+ body.collection-ready.player-active #playerPage{
   position:fixed!important;inset:0!important;
   width:100vw!important;height:100dvh!important;max-height:100dvh!important;
   overflow:hidden!important;
  }
- body.connected.player-active .player-content{
+ body.collection-ready.player-active .player-content{
   display:grid!important;
   grid-template-columns:minmax(0,1fr) minmax(0,1.07fr)!important;
   width:100%!important;height:100%!important;max-height:100%!important;
   padding:5px 5px 6px!important;margin:0!important;min-height:0!important;
   gap:10px!important;overflow:hidden!important;align-items:stretch!important;
  }
- body.connected.player-active .player-hero{
+ body.collection-ready.player-active .player-hero{
   min-width:0!important;min-height:0!important;max-height:100%!important;
   height:100%!important;overflow-y:auto!important;overflow-x:hidden!important;
   scrollbar-width:thin;overscroll-behavior:contain;
  }
- body.connected.player-active .player-side{
+ body.collection-ready.player-active .player-side{
   display:flex!important;flex-direction:column!important;
   gap:9px!important;min-width:0!important;min-height:0!important;
   height:100%!important;max-height:100%!important;
   margin:0!important;padding:0!important;overflow:hidden!important;
  }
- body.connected.player-active .player-side .inline-info{
+ body.collection-ready.player-active .player-side .inline-info{
   display:block!important;flex:0 0 auto!important;
   width:100%!important;max-width:100%!important;
   margin:0!important;padding:3px 8px 1px!important;
   overflow:visible!important;
  }
- body.connected.player-active .player-side .inline-info .info-title{font-size:.75rem;margin:0 0 4px}
- body.connected.player-active .player-side .inline-info .info-content{max-height:35dvh;overflow-y:auto!important}
- body.connected.player-active .player-side .tracks-panel{
+ body.collection-ready.player-active .player-side .inline-info .info-title{font-size:.75rem;margin:0 0 4px}
+ body.collection-ready.player-active .player-side .inline-info .info-content{max-height:35dvh;overflow-y:auto!important}
+ body.collection-ready.player-active .player-side .tracks-panel{
   display:block!important;flex:1 1 0!important;
   min-height:0!important;height:0!important;max-height:none!important;
   width:100%!important;overflow-y:auto!important;overflow-x:hidden!important;
   overscroll-behavior:contain;
  }
- body.connected.player-active .player-side .tracks-heading{position:sticky;top:0;z-index:3}
- body.connected.player-active #playerPage>.player-heading{pointer-events:none}
- body.connected.player-active #playerBack{pointer-events:auto}
+ body.collection-ready.player-active .player-side .tracks-heading{position:sticky;top:0;z-index:3}
+ body.collection-ready.player-active #playerPage>.player-heading{pointer-events:none}
+ body.collection-ready.player-active #playerBack{pointer-events:auto}
  /* Short landscape connection screens must scroll internally if needed. */
  .topbar{min-height:48px;max-height:48px;height:48px}
  .connect-gate{
@@ -1027,47 +1027,101 @@ dialog.art-dialog:not([open]){display:none}
 }
 .info-lines .info-line:first-child{font-weight:750;color:var(--gold2)}
 @media(orientation:landscape){
- body.connected.player-active{--landscape-art-size:min(43dvh,330px)}
- body.connected.player-active .player-hero{
+ body.collection-ready.player-active{--landscape-art-size:min(43dvh,330px)}
+ body.collection-ready.player-active .player-hero{
   justify-content:space-between!important;
   gap:clamp(3px,.8dvh,8px)!important;
   padding:clamp(5px,1dvh,9px) 6px clamp(6px,1.1dvh,10px)!important;
  }
- body.connected.player-active .album-control-row{
+ body.collection-ready.player-active .album-control-row{
   width:min(100%,calc(var(--landscape-art-size) + 74px))!important;
   max-width:min(100%,420px)!important;
   align-items:stretch!important;flex:0 1 auto;
  }
- body.connected.player-active .art-zone{
+ body.collection-ready.player-active .art-zone{
   max-width:var(--landscape-art-size)!important;
  }
- body.connected.player-active .vertical-volume,
- body.connected.player-active .stereo-meters{
+ body.collection-ready.player-active .vertical-volume,
+ body.collection-ready.player-active .stereo-meters{
   max-height:var(--landscape-art-size)!important;
   height:100%!important;min-height:0!important;
   box-sizing:border-box!important;align-self:stretch!important;
  }
- body.connected.player-active .vertical-volume{
+ body.collection-ready.player-active .vertical-volume{
   padding:3px 0 10px!important;gap:4px!important;overflow:hidden!important;
  }
- body.connected.player-active .vertical-volume label{
+ body.collection-ready.player-active .vertical-volume label{
   flex:0 0 auto;line-height:1!important;
  }
- body.connected.player-active .vertical-volume #volumeSlider{
+ body.collection-ready.player-active .vertical-volume #volumeSlider{
   height:auto!important;min-height:0!important;
   max-height:100%!important;flex:1 1 0!important;
  }
- body.connected.player-active .stereo-meters{padding:3px 0!important}
- body.connected.player-active .playing-details{
+ body.collection-ready.player-active .stereo-meters{padding:3px 0!important}
+ body.collection-ready.player-active .playing-details{
   flex:0 1 auto!important;padding:1px 2px!important;
  }
- body.connected.player-active .transport{
+ body.collection-ready.player-active .transport{
   flex:0 0 auto!important;margin:2px auto!important;
  }
- body.connected.player-active .player-side .info-lines .info-line{
+ body.collection-ready.player-active .player-side .info-lines .info-line{
   font-size:clamp(.72rem,1.65vmin,.85rem);line-height:1.32;
  }
 }
 @media(orientation:landscape) and (max-height:370px){
- body.connected.player-active{--landscape-art-size:min(37dvh,260px)}
+ body.collection-ready.player-active{--landscape-art-size:min(37dvh,260px)}
+}
+
+/* v1.9 — collection browsing is the default in both orientations. */
+body:not(.connected) .portrait-page{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+body:not(.connected) .frame-disc-button.selected .disc-main,
+body:not(.connected) .portrait-disc-button.selected .disc-main{
+ box-shadow:0 0 0 2px #fff2b9,0 0 0 4px #b88729,0 0 9px 3px #d8a64188!important;
+ filter:none!important;
+}
+body:not(.connected) .frame-disc-button.selected .grammy-art,
+body:not(.connected) .portrait-disc-button.selected .grammy-art{
+ outline:2px solid #c6912c;outline-offset:2px;box-shadow:0 0 0 1px #fff2b9,0 0 8px 3px #d8a64188;
+}
+.portrait-info{max-width:520px;width:100%;display:flex;flex-direction:column;align-items:center;gap:6px;padding:2px 12px}
+.portrait-info .info-certifications{justify-content:center;flex-wrap:wrap}
+.portrait-info .info-sales{align-items:center}
+.portrait-info .muted{font-size:.78rem}
+.portrait-details{margin:4px 0 2px;min-height:38px;color:var(--gold2)}
+.portrait-meta:empty,.portrait-info:empty{display:none}
+#portraitArtOpen{scroll-margin-top:12px}
+.frame-owner{width:100%;min-height:46px;padding:10px 12px;border:1px solid #557078;border-radius:11px;background:#203034;color:var(--text);font:inherit}
+.frame-owner:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.settings-connect{width:100%}
+.test-option{display:flex;align-items:center;justify-content:space-between;gap:18px;font-size:.91rem;font-weight:650;cursor:pointer}
+.test-option small{display:block;color:var(--muted);font-size:.76rem;font-weight:400;margin-top:4px}
+.test-option input{width:23px;height:23px;flex:none;accent-color:var(--gold)}
+/* Kathy's 12th position is a navy record instead of the e-ink rectangle. */
+.grammy-art.kathy-vinyl,.portrait-art-button .default-grammy.kathy-vinyl{
+ height:var(--disc-size)!important;top:0!important;border-radius:50%!important;border:0!important;
+ background:radial-gradient(circle at 50% 50%,#334564 0 35%,transparent 36%),
+ repeating-radial-gradient(circle at center,#172a48 0 2px,#1b3152 3px,#14253e 4px,#172a48 5px)!important;
+ box-shadow:inset 0 0 0 1px #07182b,0 2px 4px #0005!important;
+}
+.frame-disc-button .grammy-art.kathy-vinyl:after,.portrait-disc-button .grammy-art.kathy-vinyl:after,
+.portrait-art-button .default-grammy.kathy-vinyl:after{
+ content:"";position:absolute;inset:25% 16%;background:url('./assets/grammy.webp') center/contain no-repeat;
+}
+.portrait-art-button .default-grammy{position:relative;border-radius:4px;background:#f3f3ec url('./assets/grammy.webp') center/contain no-repeat!important}
+.portrait-art-button .default-grammy.kathy-vinyl{height:min(47vw,230px)!important}
+.frame-disc-button.selected .grammy-art.kathy-vinyl,.portrait-disc-button.selected .grammy-art.kathy-vinyl{border-radius:50%!important}
+.art-track-section{margin-top:8px;border-top:1px solid var(--line);padding-top:10px}
+.art-track-section h3{font-size:1rem;margin:0 0 8px}
+.art-track-section h3 span{font-size:.78rem;font-weight:400}
+.art-track-group{color:var(--gold2);font-size:.85rem;margin:12px 0 3px}
+.art-track-row{display:flex;align-items:baseline;gap:9px;padding:7px 0;border-bottom:1px solid #34454a77;font-size:.85rem;line-height:1.45}
+.art-track-row .track-index{min-width:42px}
+.art-track-row span:last-child{min-width:0;overflow-wrap:anywhere}
+.test-connected .frame-settings-button{color:#fff5c5}
+.test-connected .frame-settings-button::before{content:"TEST";font-size:9px;font-weight:800;letter-spacing:.08em;color:#ffec9b}
+@media(orientation:landscape){
+ dialog.art-dialog[open]{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);grid-template-rows:auto minmax(0,1fr);gap:6px 20px;padding:0 18px 15px;overflow:hidden}
+ .art-dialog .art-dialog-head{grid-column:1/-1;width:100%;max-width:none;position:static}
+ .art-dialog .fullscreen-cover{grid-column:1;grid-row:2;width:min(100%,calc(100dvh - 70px))!important;margin:0 auto!important;align-self:start}
+ .art-dialog .art-dialog-details{grid-column:2;grid-row:2;width:100%;height:100%;max-width:none;min-height:0;align-self:start;overflow-y:auto;overscroll-behavior:contain;padding:0 5px 14px}
 }
