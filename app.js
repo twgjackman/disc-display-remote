@@ -1,4 +1,4 @@
-/* Disc Display Remote production v1.9.2 — updated physical artwork */
+/* Disc Display Remote production v1.9.3 — updated physical artwork */
 'use strict';
 const SERVICE='aba54e10-58de-4f40-b0c8-d65de1250001';
 const COMMAND='aba54e10-58de-4f40-b0c8-d65de1250002';
@@ -139,16 +139,23 @@ function loadCatalogue(){try{const data=JSON.parse(localStorage.getItem('disc-di
 const REVISED_DISC_ART={
  7:{file:'disc-07.svg',crop:[3.047,4.230,.629,6.647]},
  37:{file:'disc-37.svg',crop:[0,0,0,0]},
- 48:{file:'disc-48.gif',crop:[0,0,0,0]},
- 49:{file:'disc-49.png',crop:[6.303,.552,5.524,4.837]},
- 50:{file:'disc-50.png',crop:[5.082,5.368,5.082,5.368]}
+ 48:{file:'disc-48.gif',crop:[0,0,0,0],inset:85,backing:'#1b2955'},
+ 49:{file:'disc-49.png',crop:[0,0,0,0],inset:86,backing:'#fff'},
+ 50:{file:'disc-50.png',crop:[0,0,0,0],inset:87,backing:'#fff'}
 };
 function applyRevisedDisc(el,n,art){
  const [l,t,r,b]=art.crop;
  const sizeX=10000/(100-l-r),sizeY=10000/(100-t-b);
  const posX=l+r?l/(l+r)*100:50,posY=t+b?t/(t+b)*100:50;
  const ring=albumRingColour(n);
- el.style.backgroundImage='radial-gradient(circle closest-side, transparent var(--disc-rim-inner), '+ring+' var(--disc-rim-outer), '+ring+' 100%), url("./assets/'+art.file+'"), linear-gradient(#fff,#fff)';
+ const backing=art.backing||'#fff';
+ el.style.backgroundImage='radial-gradient(circle closest-side, transparent var(--disc-rim-inner), '+ring+' var(--disc-rim-outer), '+ring+' 100%), url("./assets/'+art.file+'"), linear-gradient('+backing+','+backing+')';
+ if(art.inset){
+  // Show the whole source picture within the existing fixed-width award rim.
+  // The backing fills any gap and preserves the original disc colour.
+  el.style.backgroundSize='100% 100%, '+art.inset+'% auto, 100% 100%';
+  el.style.backgroundPosition='center, center, center';return;
+ }
  el.style.backgroundSize='100% 100%, '+sizeX+'% '+sizeY+'%, 100% 100%';
  el.style.backgroundPosition='center, '+posX+'% '+posY+'%, center';
 }
@@ -390,10 +397,31 @@ function populateInfo(root,detail){
   const item=document.createElement('p');item.className='info-award';item.textContent=award;root.append(item);
  }
 }
+function renderGreggCredit(root,credit,showSources){
+ if(!state.slot||!credit)return;
+ const section=document.createElement('section');section.className='gregg-credit';
+ const heading=document.createElement('h3');heading.className='gregg-credit-heading';heading.textContent='Gregg Jackman’s credit';
+ const role=document.createElement('strong');role.className='gregg-credit-role';role.textContent=credit.role;
+ const detail=document.createElement('p');detail.className='gregg-credit-detail';detail.textContent=credit.detail;
+ section.append(heading,role,detail);
+ if(credit.status==='unconfirmed')section.classList.add('credit-unconfirmed');
+ if(showSources&&Array.isArray(credit.sources)&&credit.sources.length){
+  const links=document.createElement('div');links.className='gregg-credit-sources';
+  const label=document.createElement('span');label.textContent='Sources: ';links.append(label);
+  credit.sources.forEach((url,i)=>{
+   if(!/^https:\/\//.test(url))return;
+   const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';
+   a.textContent=(i+1).toString();a.setAttribute('aria-label','Credit source '+(i+1));
+   links.append(a);
+  });
+  section.append(links);
+ }
+ root.append(section);
+}
 function renderInfo(){
- const detail=salesInfo.get(Number(state.slot));
+ const slot=Number(state.slot),detail=salesInfo.get(slot),credit=staticAlbums.get(slot)?.greggCredit;
  for(const id of ['infoContent','artDialogInfo','portraitInfo']){
-  const root=$(id);if(root)populateInfo(root,detail);
+  const root=$(id);if(root){populateInfo(root,detail);renderGreggCredit(root,credit,id==='artDialogInfo');}
  }
 }
 function renderArtworkTracks(){

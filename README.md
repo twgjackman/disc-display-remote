@@ -107,3 +107,12 @@ All 57 physical award-disc slots were reconciled against the PowerPoint ring art
 - Source-data items to review separately: *The Anniversary Waltz*, *Golden Touch*, and *My Doorbell* are singles, but the workbook uses album thresholds. An external listing reports a Gold single award for *The Anniversary Waltz*, potentially conflicting with its physical black ring. The Dutch Gold certification for *Lessons in Love* is absent from the numeric worksheet columns. No physical ring or source sales figure was changed on these grounds; independently confirm award dates, geographical scope and unit basis before revising them.
 
 The reconciliation verifies consistency with the supplied project records, not a new comprehensive audit of all historical/current certification databases.
+
+
+## Gregg Jackman’s recording credits (v1.9.3)
+
+The bundled catalogue now includes a `greggCredit` entry for each of the 61 items, with role, release/track-specific scope, status and source URLs. Credits appear in portrait information, the full artwork/details view, and connected player information. Source links are available in the artwork/details view. `verified` indicates credit evidence for the featured release, a named recording on it, or one of its identified original-release companion tracks; `related` explicitly indicates a particular expanded, remix or related single/video release instead of a confirmed credit for the exact studio album; `unconfirmed` is a research gap, not a claim that Gregg did not work on the release.
+
+The source credits include Discogs (artist 53347), recording label metadata, original liner-note transcriptions, the Recording Academy, artist discographies and Gregg’s Sound on Sound interview. Four entries still need direct confirmation: Asia (1982), Eyes of the Universe (1979), the 1990 Free South Africa tribute and the 1986 Prince’s Trust Gala. A small number of related-edition credits are clearly distinguished from the exact recordings included in the display.
+
+Per user confirmation, 4-8 Golden Touch is UK Platinum single (600,000 certified units), 5-3 Anniversary Waltz is UK Silver single (200,000; BPI screenshot confirms the displayed award, distinct from Part One), and 5-9 My Doorbell is UK Silver single (200,000). Ring colours remain unchanged. The source spreadsheet’s other recorded values are retained.
