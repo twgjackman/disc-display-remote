@@ -1,4 +1,4 @@
-/* Disc Display Remote production v1.9.3 — updated physical artwork */
+/* Disc Display Remote production v1.9.4 — updated physical artwork */
 'use strict';
 const SERVICE='aba54e10-58de-4f40-b0c8-d65de1250001';
 const COMMAND='aba54e10-58de-4f40-b0c8-d65de1250002';
