@@ -1144,3 +1144,10 @@ body:not(.connected) .portrait-disc-button.selected .grammy-art{
  .art-dialog .fullscreen-cover{grid-column:1;grid-row:2;width:min(100%,calc(100dvh - 70px))!important;margin:0 auto!important;align-self:start}
  .art-dialog .art-dialog-details{grid-column:2;grid-row:2;width:100%;height:100%;max-width:none;min-height:0;align-self:start;overflow-y:auto;overscroll-behavior:contain;padding:0 5px 14px}
 }
+
+/* A neutral, lighter backing separates black and white certification rims. */
+@media(orientation:portrait){
+ .portrait-browse{background:#c6cccb;color:#182125;border-radius:12px;padding:6px 4px 8px;margin:9px 0 0}
+ .portrait-browse .section-heading h2{color:#182125}
+ .portrait-browse .portrait-grid{margin-top:4px}
+}

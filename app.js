@@ -1,4 +1,4 @@
-/* Disc Display Remote production v1.9.1 — updated physical artwork */
+/* Disc Display Remote production v1.9.2 — updated physical artwork */
 'use strict';
 const SERVICE='aba54e10-58de-4f40-b0c8-d65de1250001';
 const COMMAND='aba54e10-58de-4f40-b0c8-d65de1250002';
@@ -161,6 +161,11 @@ function crop(el,n){
  // The Play screen uses the original square cover. Round disc thumbnails
  // use the PowerPoint's printed disc artwork, except slots 58..61,
  // which have no corresponding physical disc.
+ if(slot===60){
+  el.style.backgroundImage='url("./assets/cover-60.gif")';
+  el.style.backgroundSize='100% 100%';el.style.backgroundPosition='center';
+  el.classList.toggle('special-cover',el.id!=='playerCover');return;
+ }
  const square=el.id==='playerCover'||el.id==='fullscreenCover'||idx>=57;
  const art=!square&&REVISED_DISC_ART[slot];
  if(art){
@@ -515,6 +520,7 @@ function renderView(){
 function renderConnection(){
  const ok=connected();state.connected=ok;
  $('linkButton').classList.toggle('online',ok);$('linkLabel').textContent=state.simulated?'Test':ok?'Connected':'Browse';
+ $('browseHeading').textContent=ok?'Browse Music':'Browse';
  renderView();
 }
 function render(){renderConnection();renderMeta();renderPlayer();renderSettings();renderTracks();renderView();}

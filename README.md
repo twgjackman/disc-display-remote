@@ -96,3 +96,14 @@ This webapp does not stream sound from the phone; it controls the frame's microS
 - Info badges now use adjective names for countries: German, French, Dutch, Italian, Irish, Canadian; US and UK remain as given.
 - Tap the selected circular album artwork in portrait to open the full-screen square album cover. The full-screen view includes album title, artist, year, the same certifications, three-significant-figure certified sales and awards shown in Now Playing.
 - Both the player artwork and the selected portrait art use the same full-screen dialog. No BLE firmware or command changes.
+
+
+## Certification reconciliation (v1.9.2)
+
+All 57 physical award-disc slots were reconciled against the PowerPoint ring artwork and the original sales data: 56 records from `Dad Record Sales.xlsx`, plus the manually curated Party at the Palace entry. Black = Silver, gold = Gold, white = Platinum; the highest certification determines the ring. Kathy's Grammy-art disc is not an award-ring certification.
+
+- The workbook lists the six Status Quo titles in a different sequence from the physical frame; sales/certifications are now mapped to their correct titles rather than row order.
+- The textual Swedish Platinum award for Gary Moore's *After Hours* and Dutch Gold award for Level 42's *Lessons in Love* are now included. The workbook's recorded sales figures are retained.
+- Source-data items to review separately: *The Anniversary Waltz*, *Golden Touch*, and *My Doorbell* are singles, but the workbook uses album thresholds. An external listing reports a Gold single award for *The Anniversary Waltz*, potentially conflicting with its physical black ring. The Dutch Gold certification for *Lessons in Love* is absent from the numeric worksheet columns. No physical ring or source sales figure was changed on these grounds; independently confirm award dates, geographical scope and unit basis before revising them.
+
+The reconciliation verifies consistency with the supplied project records, not a new comprehensive audit of all historical/current certification databases.
