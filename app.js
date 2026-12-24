@@ -1,4 +1,4 @@
-/* Disc Display Remote production v1.9.5 — updated physical artwork */
+/* Disc Display Remote production v1.9.6 — updated physical artwork */
 'use strict';
 const SERVICE='aba54e10-58de-4f40-b0c8-d65de1250001';
 const COMMAND='aba54e10-58de-4f40-b0c8-d65de1250002';
@@ -438,11 +438,9 @@ function renderTributeTrivia(root,credit,slot){
  const notes=[...(!LIVE_TRIBUTE_SLOTS.has(slot)&&credit.detail?[credit.detail]:[]),...(credit.trivia||[])];
  for(const note of notes){if(!note)continue;const p=document.createElement('p');p.className='tribute-trivia-copy';p.textContent=note;root.append(p);}
  const sources=Array.isArray(credit.sources)?credit.sources.filter(url=>/^https:\/\//.test(url)):[];
- if(sources.length||credit.familySource||credit.archiveSource){
+ if(sources.length){
   const links=document.createElement('div');links.className='gregg-credit-sources tribute-sources';
   const label=document.createElement('span');label.className='tribute-source-heading';label.textContent='Sources';links.append(label);
-  if(credit.familySource){const note=document.createElement('span');note.className='tribute-source-note';note.textContent=credit.familySource;links.append(note);}
-  if(credit.archiveSource){const note=document.createElement('span');note.className='tribute-source-note';note.textContent=credit.archiveSource;links.append(note);}
   sources.forEach((url,i)=>{
    const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';
    const host=new URL(url).hostname.replace(/^www\./,'');
@@ -457,7 +455,7 @@ function renderInfo(){
  for(const id of ['infoContent','artDialogInfo','portraitInfo']){
   const root=$(id);if(root){populateInfo(root,detail);renderGreggCredit(root,credit);}
  }
- for(const [id,initialOpen] of [['artTrackDisclosure',false],['playerTrackDisclosure',true]]){
+ for(const [id,initialOpen] of [['artTrackDisclosure',true],['playerTrackDisclosure',true]]){
   const el=$(id);if(el&&el.dataset.trackSlot!==String(slot)){el.dataset.trackSlot=String(slot);el.open=initialOpen;}
  }
  renderTributeTrivia($('artTrivia'),credit,slot);

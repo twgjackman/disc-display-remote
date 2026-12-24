@@ -126,3 +126,8 @@ Expanded the credited work associated with the Asia and Barclay James Harvest di
 ## v1.9.5 — Gregg’s career stories
 
 Family-confirmed contributions for Asia (1982) and Barclay James Harvest’s Eyes of the Universe (1979) are uncredited tape operator; for the 1990 Mandela tribute, live broadcast audio with the returning Advision Mobile team; and for the 1986 Prince’s Trust Gala, live recording and post-production at Advision for the album released in 1987. Credit headings are links to career stories and sources beneath collapsible track listings in the artwork details and connected player. Every catalogue entry carries a concise credit line, recording details, additional researched trivia, and references. Family recollections and contemporary clippings are identified with the other sources, without treating absence from printed liner notes as a contradiction. The Grammy/live-recordings menu has no e-ink label for Dan, Toby or Ben. Artwork, ring colours, certifications, sales and tracks are unchanged.
+
+
+## v1.9.6 — track-list defaults and tribute wording
+
+Track listings open by default when a new album is selected in the artwork details or connected player. Users can still collapse them. Removed the visible family-attribution phrases and non-URL source labels while retaining the credit information, career stories and linked sources.
