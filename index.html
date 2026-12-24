@@ -7,7 +7,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./styles.css">
-<title>Disc Display · v1.9.4</title>
+<title>Disc Display · v1.9.5</title>
 </head><body class="collection-ready">
 <div id="app">
 <header class="topbar">
@@ -64,8 +64,11 @@
      <div id="infoContent" class="info-content"><p class="muted">Sales information will appear here.</p></div>
     </section>
     <section id="tracksPanel" class="tracks-panel" aria-label="Track listing">
-     <div class="tracks-heading"><h2>Tracks</h2><span id="trackCount" class="muted">—</span></div>
-     <div id="trackList" class="track-list"><p class="muted">Track information is loading.</p></div>
+     <details id="playerTrackDisclosure" class="track-disclosure player-track-disclosure" open>
+       <summary class="tracks-heading track-disclosure-summary"><span class="track-summary-title">Tracks</span><span id="trackCount" class="muted">—</span><span class="track-disclosure-icon" aria-hidden="true">⌄</span></summary>
+       <div id="trackList" class="track-list"><p class="muted">Track information is loading.</p></div>
+     </details>
+     <section id="playerTrivia" class="tribute-trivia player-trivia" tabindex="-1" aria-label="Career stories and trivia" hidden></section>
     </section>
    </div>
   </div>
@@ -73,7 +76,7 @@
  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </main>
 <dialog id="libraryDialog" class="sheet search-sheet"><div class="sheet-head"><div><div class="eyebrow">Collection</div><h2>Find music</h2></div><button class="icon-button close-dialog" data-close="libraryDialog" aria-label="Close"><svg class="close-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button></div><div class="search-input-wrap"><input id="librarySearch" type="search" placeholder="Artist, album or track" aria-label="Search albums or tracks"></div><div id="libraryList" class="sheet-list"></div></dialog>
-<dialog id="liveDialog" class="sheet"><div class="sheet-head"><div><div class="eyebrow" id="specialSurfaceLabel">E-ink display</div><h2>Grammy album &amp; live recordings</h2></div><button class="icon-button close-dialog" data-close="liveDialog" aria-label="Close"><svg class="close-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button></div><p class="muted">Explore the King’s Singers Grammy-winning album and live recordings.</p><div id="liveList" class="sheet-list"></div></dialog>
+<dialog id="liveDialog" class="sheet"><div class="sheet-head"><div><div class="eyebrow" id="specialSurfaceLabel" hidden></div><h2>Grammy album &amp; live recordings</h2></div><button class="icon-button close-dialog" data-close="liveDialog" aria-label="Close"><svg class="close-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button></div><p class="muted">Explore the King’s Singers Grammy-winning album and live recordings.</p><div id="liveList" class="sheet-list"></div></dialog>
 <dialog id="settingsDialog" class="sheet settings-sheet"><div class="sheet-head"><div><div class="eyebrow">Disc Display</div><h2>Settings</h2></div><button class="icon-button close-dialog" data-close="settingsDialog" aria-label="Close"><svg class="close-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button></div>
  <div class="settings-group"><label class="setting-label" for="frameOwner">Whose frame?</label><select id="frameOwner" class="frame-owner"><option>Kathy</option><option>Dan</option><option selected>Toby</option><option>Ben</option></select></div>
  <div class="settings-group"><label class="setting-label">Bluetooth connection</label><button id="connectButton" class="button primary settings-connect" type="button">Connect to Disc Display</button><p id="connectionMessage" class="hint" role="status" aria-live="polite">You can browse the entire collection without connecting.</p></div>
@@ -84,7 +87,7 @@
  <p id="carouselHelpStatus" class="carousel-help-status"></p>
  <p id="carouselHelpText"></p>
 </dialog>
-<dialog id="artDialog" class="art-dialog"><div class="art-dialog-head"><strong id="artDialogTitle">Album artwork</strong><button class="icon-button close-dialog" data-close="artDialog" aria-label="Close full-screen artwork"><svg class="close-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button></div><div id="fullscreenCover" class="fullscreen-cover" role="img" aria-label="Full album artwork"></div><section class="art-dialog-details" aria-label="Album details"><h2 id="artDialogAlbum"></h2><p id="artDialogArtist"></p><div id="artDialogInfo" class="art-dialog-info"></div><section class="art-track-section" aria-label="Track listing"><h3>Tracks <span id="artTrackCount" class="muted"></span></h3><div id="artTrackList" class="art-track-list"></div></section></section></dialog>
+<dialog id="artDialog" class="art-dialog"><div class="art-dialog-head"><strong id="artDialogTitle">Album artwork</strong><button class="icon-button close-dialog" data-close="artDialog" aria-label="Close full-screen artwork"><svg class="close-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button></div><div id="fullscreenCover" class="fullscreen-cover" role="img" aria-label="Full album artwork"></div><section id="artDialogDetails" class="art-dialog-details" aria-label="Album details"><h2 id="artDialogAlbum"></h2><p id="artDialogArtist"></p><div id="artDialogInfo" class="art-dialog-info"></div><details id="artTrackDisclosure" class="art-track-section track-disclosure"><summary class="track-disclosure-summary"><span class="track-summary-title">Tracks <span id="artTrackCount" class="muted"></span></span><span class="track-disclosure-icon" aria-hidden="true">⌄</span></summary><div id="artTrackList" class="art-track-list"></div></details><section id="artTrivia" class="tribute-trivia" tabindex="-1" aria-label="Career stories and trivia" hidden></section></section></dialog>
 </div>
 <script src="./app.js" defer></script>
 </body></html>

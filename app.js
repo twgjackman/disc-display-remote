@@ -1,4 +1,4 @@
-/* Disc Display Remote production v1.9.4 — updated physical artwork */
+/* Disc Display Remote production v1.9.5 — updated physical artwork */
 'use strict';
 const SERVICE='aba54e10-58de-4f40-b0c8-d65de1250001';
 const COMMAND='aba54e10-58de-4f40-b0c8-d65de1250002';
@@ -397,32 +397,71 @@ function populateInfo(root,detail){
   const item=document.createElement('p');item.className='info-award';item.textContent=award;root.append(item);
  }
 }
-function renderGreggCredit(root,credit,showSources){
+const LIVE_TRIBUTE_SLOTS=new Set([7,57,59,60,61]);
+function jumpToTrivia(id){
+ const target=$(id);
+ if(!target||target.hidden)return;
+ // The dialog is already open and its content rendered. Focus and scroll together,
+ // including when motion is disabled or the browser is throttling animation frames.
+ target.focus({preventScroll:true});
+ target.scrollIntoView({block:'start',behavior:'auto'});
+}
+function renderGreggCredit(root,credit){
  if(!state.slot||!credit)return;
+ const isLive=LIVE_TRIBUTE_SLOTS.has(Number(state.slot));
  const section=document.createElement('section');section.className='gregg-credit';
- const heading=document.createElement('h3');heading.className='gregg-credit-heading';heading.textContent='Gregg Jackman’s credit';
- const role=document.createElement('strong');role.className='gregg-credit-role';role.textContent=credit.role;
- const detail=document.createElement('p');detail.className='gregg-credit-detail';detail.textContent=credit.detail;
- section.append(heading,role,detail);
- if(credit.status==='unconfirmed')section.classList.add('credit-unconfirmed');
- if(showSources&&Array.isArray(credit.sources)&&credit.sources.length){
-  const links=document.createElement('div');links.className='gregg-credit-sources';
-  const label=document.createElement('span');label.textContent='Sources: ';links.append(label);
-  credit.sources.forEach((url,i)=>{
-   if(!/^https:\/\//.test(url))return;
-   const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';
-   a.textContent=(i+1).toString();a.setAttribute('aria-label','Credit source '+(i+1));
-   links.append(a);
-  });
-  section.append(links);
+ const role=document.createElement('a');
+ role.className='gregg-credit-role gregg-credit-link';
+ const localTarget=root.id==='infoContent'?'playerTrivia':'artTrivia';
+ role.href='#'+localTarget;role.textContent='Gregg Jackman: '+credit.role;
+ role.setAttribute('aria-label',role.textContent+' — read career stories and trivia');
+ role.addEventListener('click',event=>{
+  event.preventDefault();
+  if(root.id==='portraitInfo')openDialog('artDialog',true);
+  else jumpToTrivia(localTarget);
+ });
+ const arrow=document.createElement('span');arrow.className='gregg-credit-arrow';arrow.textContent='›';arrow.setAttribute('aria-hidden','true');role.append(arrow);
+ section.append(role);
+ if(isLive&&credit.detail){
+  const detail=document.createElement('p');detail.className='gregg-credit-detail';detail.textContent=credit.detail;section.append(detail);
  }
  root.append(section);
+}
+function renderTributeTrivia(root,credit,slot){
+ if(!root)return;
+ if(!slot||!credit){root.hidden=true;root.replaceChildren();root.dataset.creditSlot='';return;}
+ root.hidden=false;
+ // BLE status messages should not reset a reader's scroll position or replace focused links.
+ if(root.dataset.creditSlot===String(slot))return;
+ root.dataset.creditSlot=String(slot);root.replaceChildren();
+ const heading=document.createElement('h3');heading.className='tribute-trivia-heading';heading.textContent='Career stories & trivia';root.append(heading);
+ const notes=[...(!LIVE_TRIBUTE_SLOTS.has(slot)&&credit.detail?[credit.detail]:[]),...(credit.trivia||[])];
+ for(const note of notes){if(!note)continue;const p=document.createElement('p');p.className='tribute-trivia-copy';p.textContent=note;root.append(p);}
+ const sources=Array.isArray(credit.sources)?credit.sources.filter(url=>/^https:\/\//.test(url)):[];
+ if(sources.length||credit.familySource||credit.archiveSource){
+  const links=document.createElement('div');links.className='gregg-credit-sources tribute-sources';
+  const label=document.createElement('span');label.className='tribute-source-heading';label.textContent='Sources';links.append(label);
+  if(credit.familySource){const note=document.createElement('span');note.className='tribute-source-note';note.textContent=credit.familySource;links.append(note);}
+  if(credit.archiveSource){const note=document.createElement('span');note.className='tribute-source-note';note.textContent=credit.archiveSource;links.append(note);}
+  sources.forEach((url,i)=>{
+   const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';
+   const host=new URL(url).hostname.replace(/^www\./,'');
+   a.textContent=String(i+1)+'. '+host;
+   a.setAttribute('aria-label','Source '+(i+1)+': '+host+' (opens in a new tab)');links.append(a);
+  });
+  root.append(links);
+ }
 }
 function renderInfo(){
  const slot=Number(state.slot),detail=salesInfo.get(slot),credit=staticAlbums.get(slot)?.greggCredit;
  for(const id of ['infoContent','artDialogInfo','portraitInfo']){
-  const root=$(id);if(root){populateInfo(root,detail);renderGreggCredit(root,credit,id==='artDialogInfo');}
+  const root=$(id);if(root){populateInfo(root,detail);renderGreggCredit(root,credit);}
  }
+ for(const [id,initialOpen] of [['artTrackDisclosure',false],['playerTrackDisclosure',true]]){
+  const el=$(id);if(el&&el.dataset.trackSlot!==String(slot)){el.dataset.trackSlot=String(slot);el.open=initialOpen;}
+ }
+ renderTributeTrivia($('artTrivia'),credit,slot);
+ renderTributeTrivia($('playerTrivia'),credit,slot);
 }
 function renderArtworkTracks(){
  const root=$('artTrackList');root.replaceChildren();
@@ -654,7 +693,8 @@ async function connectPicker(){
 function setFrameOwner(owner){
  if(!FRAME_OWNERS.includes(owner))return;
  state.owner=owner;storeValue('disc-display-owner',owner);
- $('specialSurfaceLabel').textContent=owner==='Kathy'?'Grammy disc':'E-ink display';
+ $('specialSurfaceLabel').textContent=owner==='Kathy'?'Grammy disc':'';
+ $('specialSurfaceLabel').hidden=owner!=='Kathy';
  document.body.classList.toggle('kathy-frame',owner==='Kathy');
  buildFrame();buildPortraitGrid();render();
 }
@@ -699,11 +739,12 @@ function selectAlbum(n){
   else openDialog('artDialog');
  }
 }
-function openDialog(id){
+function openDialog(id,toTrivia=false){
  const el=$(id);if(id==='libraryDialog')renderLibrary();if(id==='liveDialog')renderLive();
- if(id==='artDialog'){renderMeta();renderArtworkTracks();el.scrollTop=0;}
+ if(id==='artDialog'){renderMeta();renderArtworkTracks();el.scrollTop=0;$('artDialogDetails').scrollTop=0;}
  if(id==='settingsDialog')renderSettings();
  if(!el.open)el.showModal();
+ if(id==='artDialog'&&toTrivia)jumpToTrivia('artTrivia');
 }
 function closeDialog(id){const el=$(id);if(el?.open)el.close();}
 function sheetRow(n){const a=albumEntry(n);const button=document.createElement('button');button.type='button';button.className='sheet-item';const art=discElement(n);
