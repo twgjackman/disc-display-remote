@@ -1,4 +1,4 @@
-/* Disc Display Remote production v1.9.0 — browse offline; optional BLE control */
+/* Disc Display Remote production v1.9.1 — updated physical artwork */
 'use strict';
 const SERVICE='aba54e10-58de-4f40-b0c8-d65de1250001';
 const COMMAND='aba54e10-58de-4f40-b0c8-d65de1250002';
@@ -133,8 +133,28 @@ function realConnected(){return Boolean(state.server&&state.server.connected&&st
 function connected(){return state.simulated||realConnected()}
 function saveCatalogue(){try{localStorage.setItem('disc-display-catalog-v1',JSON.stringify([...state.catalogue.values()]));}catch(_){}}
 function loadCatalogue(){try{const data=JSON.parse(localStorage.getItem('disc-display-catalog-v1')||'[]');for(const a of data)if(a&&Number.isInteger(a.slot))state.catalogue.set(a.slot,a)}catch(_){}}
+// Five replacement pictures extracted unchanged from the 24 December Discs 2x4
+// PowerPoint. Source crop percentages reproduce its picture framing; the rim
+// follows the thin certification ring used by the existing webapp sprites.
+const REVISED_DISC_ART={
+ 7:{file:'disc-07.svg',crop:[3.047,4.230,.629,6.647]},
+ 37:{file:'disc-37.svg',crop:[0,0,0,0]},
+ 48:{file:'disc-48.gif',crop:[0,0,0,0]},
+ 49:{file:'disc-49.png',crop:[6.303,.552,5.524,4.837]},
+ 50:{file:'disc-50.png',crop:[5.082,5.368,5.082,5.368]}
+};
+function applyRevisedDisc(el,n,art){
+ const [l,t,r,b]=art.crop;
+ const sizeX=10000/(100-l-r),sizeY=10000/(100-t-b);
+ const posX=l+r?l/(l+r)*100:50,posY=t+b?t/(t+b)*100:50;
+ const ring=albumRingColour(n);
+ el.style.backgroundImage='radial-gradient(circle closest-side, transparent var(--disc-rim-inner), '+ring+' var(--disc-rim-outer), '+ring+' 100%), url("./assets/'+art.file+'"), linear-gradient(#fff,#fff)';
+ el.style.backgroundSize='100% 100%, '+sizeX+'% '+sizeY+'%, 100% 100%';
+ el.style.backgroundPosition='center, '+posX+'% '+posY+'%, center';
+}
 function crop(el,n){
- const idx=Number(n)-1;
+ const slot=Number(n),idx=slot-1;
+ el.classList.remove('revised-disc');
  if(!Number.isInteger(idx)||idx<0||idx>=61){
   el.style.backgroundImage='none';return;
  }
@@ -142,6 +162,11 @@ function crop(el,n){
  // use the PowerPoint's printed disc artwork, except slots 58..61,
  // which have no corresponding physical disc.
  const square=el.id==='playerCover'||el.id==='fullscreenCover'||idx>=57;
+ const art=!square&&REVISED_DISC_ART[slot];
+ if(art){
+  el.classList.add('revised-disc');el.classList.remove('special-cover');
+  applyRevisedDisc(el,slot,art);return;
+ }
  const file=square?'covers-atlas.webp':'discs-v18.webp';
  const col=idx%8,row=Math.floor(idx/8);
  el.style.backgroundImage='url("./assets/'+file+'")';

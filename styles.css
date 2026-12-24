@@ -1096,19 +1096,38 @@ body:not(.connected) .portrait-disc-button.selected .grammy-art{
 .test-option{display:flex;align-items:center;justify-content:space-between;gap:18px;font-size:.91rem;font-weight:650;cursor:pointer}
 .test-option small{display:block;color:var(--muted);font-size:.76rem;font-weight:400;margin-top:4px}
 .test-option input{width:23px;height:23px;flex:none;accent-color:var(--gold)}
-/* Kathy's 12th position is a navy record instead of the e-ink rectangle. */
-.grammy-art.kathy-vinyl,.portrait-art-button .default-grammy.kathy-vinyl{
- height:var(--disc-size)!important;top:0!important;border-radius:50%!important;border:0!important;
- background:radial-gradient(circle at 50% 50%,#334564 0 35%,transparent 36%),
- repeating-radial-gradient(circle at center,#172a48 0 2px,#1b3152 3px,#14253e 4px,#172a48 5px)!important;
- box-shadow:inset 0 0 0 1px #07182b,0 2px 4px #0005!important;
+/* v1.9.1: match the pre-existing disc sprite rim (about 1.6% of the diameter).
+   The original, off-slide PowerPoint Grammy artwork supplies BOTH surfaces. */
+:root{--disc-rim-inner:96.6%;--disc-rim-outer:97%}
+.disc-image.revised-disc{background-repeat:no-repeat;border-radius:50%!important}
+/* The e-ink tile is contained inside its row, including the black bezel.
+   It retains the portrait rectangle, with white behind the same source picture. */
+.frame-disc-button .grammy-art,.portrait-disc-button .grammy-art{
+ width:calc(var(--disc-size) * .88)!important;height:var(--disc-size)!important;
+ margin-left:calc(var(--disc-size) * .06);top:0!important;box-sizing:border-box;
+ border:2px solid #000!important;border-radius:0!important;
+ background:#fff url('./assets/grammy-source.png') center/contain no-repeat!important;
 }
-.frame-disc-button .grammy-art.kathy-vinyl:after,.portrait-disc-button .grammy-art.kathy-vinyl:after,
-.portrait-art-button .default-grammy.kathy-vinyl:after{
- content:"";position:absolute;inset:25% 16%;background:url('./assets/grammy.webp') center/contain no-repeat;
+.frame-disc-button.selected .grammy-art,.portrait-disc-button.selected .grammy-art{border-radius:0!important}
+.portrait-art-button .disc-image.default-grammy{
+ position:relative;border-radius:0!important;
+ background:#fff url('./assets/grammy-source.png') center/contain no-repeat!important;
+ border:2px solid #000!important;box-sizing:border-box;
+ width:calc(min(47vw,230px) * .88)!important;height:min(47vw,230px)!important;
 }
-.portrait-art-button .default-grammy{position:relative;border-radius:4px;background:#f3f3ec url('./assets/grammy.webp') center/contain no-repeat!important}
-.portrait-art-button .default-grammy.kathy-vinyl{height:min(47vw,230px)!important}
+/* Kathy's 12th disc: image fills the disc right up to the identical thin
+   navy certification-width rim, with the off-slide picture's exact crop. */
+.frame-disc-button .grammy-art.kathy-vinyl,.portrait-disc-button .grammy-art.kathy-vinyl,
+.portrait-art-button .disc-image.default-grammy.kathy-vinyl{
+ width:var(--disc-size)!important;height:var(--disc-size)!important;
+ margin-left:0!important;border:0!important;border-radius:50%!important;
+ background:
+  radial-gradient(circle closest-side,transparent var(--disc-rim-inner),#002060 var(--disc-rim-outer),#002060 100%) center/100% 100% no-repeat,
+  url('./assets/grammy-source.png') 41.844% 61.832% / 110.514% 117.04% no-repeat,#fff!important;
+}
+.portrait-art-button .disc-image.default-grammy.kathy-vinyl{
+ --disc-size:min(47vw,230px);
+}
 .frame-disc-button.selected .grammy-art.kathy-vinyl,.portrait-disc-button.selected .grammy-art.kathy-vinyl{border-radius:50%!important}
 .art-track-section{margin-top:8px;border-top:1px solid var(--line);padding-top:10px}
 .art-track-section h3{font-size:1rem;margin:0 0 8px}
